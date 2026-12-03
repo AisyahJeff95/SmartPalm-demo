@@ -1,0 +1,248 @@
+{
+ "page": 19,
+ "agreed": false,
+ "issues": [
+  "TABLE 6B: header params differ: [{'name': 'Units', 'value': 'Density palms ha-1; Drainage/Consistency/Slope/Root impedance (score); O.M./Clay/Silt (%); Extr K/T.E.B./T.E.C. m.e. 100g-1; Rainfall Annual (mm), After fertilization (mm)'}] vs [{'name': 'Density units', 'value': 'palms ha-1'}, {'name': 'Soil survey units', 'value': 'score'}, {'name': 'O.M./Clay/Silt units', 'value': '%'}, {'name': 'Extr K/T.E.B./T.E.C. units', 'value': 'm.e. 100g-1'}, {'name': 'Rainfall units', 'value': 'mm'}]"
+ ],
+ "final": {
+  "tables": [
+   {
+    "columns": [
+     "Group",
+     "Soil Series",
+     "Density",
+     "Drainage",
+     "Consistency",
+     "Slope",
+     "Root impedance",
+     "O.M.",
+     "Clay",
+     "Silt",
+     "Extr K",
+     "T.E.B.",
+     "T.E.C.",
+     "Annual rainfall",
+     "Rainfall after fertilization"
+    ],
+    "header_params": [
+     {
+      "name": "Density units",
+      "value": "palms ha-1"
+     },
+     {
+      "name": "Soil survey units",
+      "value": "score"
+     },
+     {
+      "name": "O.M./Clay/Silt units",
+      "value": "%"
+     },
+     {
+      "name": "Extr K/T.E.B./T.E.C. units",
+      "value": "m.e. 100g-1"
+     },
+     {
+      "name": "Rainfall units",
+      "value": "mm"
+     }
+    ],
+    "notes": [
+     "N.B. The measurement of the site characteristics is fully described in Appendix A.",
+     "* Rainfall during 3 month period after fertiliser application",
+     "Dashes transcribed as null."
+    ],
+    "rows": [
+     [
+      "ALLUVIAL",
+      "Briah",
+      138,
+      1.5,
+      null,
+      null,
+      null,
+      null,
+      60,
+      20,
+      0.3,
+      null,
+      17,
+      1900,
+      475
+     ],
+     [
+      "ALLUVIAL",
+      "Carey",
+      138,
+      1,
+      null,
+      null,
+      null,
+      null,
+      25,
+      25,
+      0.1,
+      null,
+      7,
+      1900,
+      475
+     ],
+     [
+      "ALLUVIAL",
+      "Linau",
+      138,
+      2,
+      null,
+      null,
+      null,
+      null,
+      45,
+      20,
+      0.1,
+      null,
+      10,
+      1900,
+      475
+     ],
+     [
+      "ALLUVIAL",
+      "Selangor",
+      138,
+      0.6,
+      null,
+      null,
+      null,
+      null,
+      45,
+      20,
+      0.3,
+      null,
+      14,
+      1900,
+      475
+     ],
+     [
+      "SEDENTARY",
+      "Batu Anam",
+      148,
+      1,
+      1,
+      0.5,
+      0.2,
+      2,
+      null,
+      18,
+      0.13,
+      1.3,
+      null,
+      2000,
+      null
+     ],
+     [
+      "SEDENTARY",
+      "Bungor",
+      148,
+      0,
+      0.3,
+      0.5,
+      0.2,
+      3,
+      null,
+      7,
+      0.18,
+      1.8,
+      null,
+      2000,
+      null
+     ],
+     [
+      "SEDENTARY",
+      "Durian",
+      148,
+      0.6,
+      0.3,
+      0.5,
+      0.3,
+      2,
+      null,
+      15,
+      0.15,
+      1.5,
+      null,
+      2000,
+      null
+     ],
+     [
+      "SEDENTARY",
+      "Munchong",
+      148,
+      0,
+      0,
+      0.5,
+      0.2,
+      3,
+      null,
+      8,
+      0.15,
+      1.5,
+      null,
+      2000,
+      null
+     ],
+     [
+      "SEDENTARY",
+      "Pohoi",
+      148,
+      0,
+      0,
+      0.5,
+      0,
+      2,
+      null,
+      20,
+      0.12,
+      2.5,
+      null,
+      2000,
+      null
+     ],
+     [
+      "SEDENTARY",
+      "Rengam",
+      148,
+      0,
+      0,
+      0.5,
+      0,
+      2.5,
+      null,
+      6,
+      0.06,
+      1.2,
+      null,
+      2000,
+      null
+     ],
+     [
+      "SEDENTARY",
+      "Serdang",
+      148,
+      0,
+      0,
+      0.5,
+      0,
+      2.5,
+      null,
+      6,
+      0.15,
+      1.5,
+      null,
+      2000,
+      null
+     ]
+    ],
+    "table": "TABLE 6B",
+    "title": "TABLE 6B. AVERAGE SITE CHARACTERISTICS USED IN MAKING THE YIELD PREDICTIONS SHOWN IN TABLE 6A FOR DIFFERENT SOIL SERIES"
+   }
+  ]
+ }
+}

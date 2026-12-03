@@ -450,6 +450,7 @@ const COMPANY_ORDERED_ESTATES = {
     benta: ['agathis', 'belian', 'binuang', 'gaharu', 'kapur', 'keruing', 'menggaris', 'merbau', 'ramin', 'selanganbatu', 'seraya'],
     fgv: ['jengka24', 'jengka25', 'kota_gelanggi5', 'ppptar'],
     ssb: ['boundary_mpob'],
+    achijaya: ['sungei_gerchang', 'johore_labis', 'claire'],
     mpob: ['lahad_datu_combined', 'sekinchan1poly', 'geolocation_ish', 'polygon_ish', 'soil_series']
 };
 
@@ -576,6 +577,7 @@ window.getClientOwnedEstatesSet = function (userOverride) {
         if (companyCode.includes('benta')) compKey = 'benta';
         else if (companyCode.includes('fgv')) compKey = 'fgv';
         else if (companyCode.includes('ssb') || companyCode.includes('softwood')) compKey = 'ssb';
+        else if (companyCode.includes('achijaya')) compKey = 'achijaya';
         else if (companyCode.includes('mpob')) compKey = 'mpob';
 
         const orderedList = COMPANY_ORDERED_ESTATES[compKey] || [];
@@ -679,6 +681,7 @@ window.applyCompanyEstateIsolation = function (user) {
         if (companyCode.includes('benta') && grpCode === 'benta') return true;
         if (companyCode.includes('fgv') && grpCode === 'fgv') return true;
         if ((companyCode.includes('ssb') || companyCode.includes('softwood')) && grpCode === 'ssb') return true;
+        if (companyCode.includes('achijaya') && grpCode === 'achijaya') return true;
         if (companyCode.includes('mpob') && grpCode === 'mpob') return true;
         return false;
     };
@@ -1975,6 +1978,7 @@ async function handleEmailSignIn(event) {
         try { updateTopNavUser(adminUser); } catch (e) {}
         try { applyModuleAccessControl(adminUser); } catch (e) { console.warn(e); }
         try { renderAuthModalSessionBanner(); } catch (e) {}
+        try { if (typeof window.refreshMergedHistory === 'function') window.refreshMergedHistory(); } catch (e) {}
         redirectToHomeAfterLogin();
         return;
     }
@@ -2010,6 +2014,7 @@ async function handleEmailSignIn(event) {
         try { updateTopNavUser(enrichedUser); } catch (e) {}
         try { applyModuleAccessControl(enrichedUser); } catch (e) { console.warn(e); }
         try { renderAuthModalSessionBanner(); } catch (e) {}
+        try { if (typeof window.refreshMergedHistory === 'function') window.refreshMergedHistory(); } catch (e) {}
         redirectToHomeAfterLogin();
     } catch (err) {
         showAuthError(err.message || "Invalid PalmnexReaDS username or password.");
@@ -2033,9 +2038,12 @@ async function handleSignOut() {
     localStorage.removeItem('palmnex_user_session');
     currentUser = null;
     clearPalmnexSsoState();
+    window.PREDICTION_RUN_HISTORY = [];
+    window.PREDICTION_CACHE_BY_ESTATE = {};
     renderAuthModalSessionBanner();
     if (window.PALMNEX_REQUIRE_LOGIN) {
         updateTopNavUser(null);
+        if (typeof window.refreshMergedHistory === 'function') window.refreshMergedHistory();
         openAuthModal('signin');
     } else {
         // In optional demo mode, keep default Admin display (Access C, storage_all) for seamless demo presentation
@@ -2184,6 +2192,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         syncPalmnexSsoState(refreshed);
                         updateTopNavUser(refreshed);
                         applyModuleAccessControl(refreshed);
+                        if (typeof window.refreshMergedHistory === 'function') window.refreshMergedHistory();
                     }
                 }).catch(() => {});
             }
@@ -2203,6 +2212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 syncPalmnexSsoState(enriched);
                 updateTopNavUser(enriched);
                 applyModuleAccessControl(enriched);
+                if (typeof window.refreshMergedHistory === 'function') window.refreshMergedHistory();
                 return;
             }
 

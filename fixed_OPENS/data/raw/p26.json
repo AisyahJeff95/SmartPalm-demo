@@ -1,0 +1,382 @@
+{
+ "page": 26,
+ "agreed": true,
+ "issues": [],
+ "final": {
+  "tables": [
+   {
+    "columns": [
+     "AS",
+     "KCl 0",
+     "KCl 1",
+     "KCl 2",
+     "KCl 3",
+     "KCl 4",
+     "KCl 5",
+     "KCl 6",
+     "KCl 7",
+     "KCl 8"
+    ],
+    "header_params": [
+     {
+      "name": "Palm age (years)",
+      "value": "12"
+     },
+     {
+      "name": "Planting density (palms ha-1)",
+      "value": "148"
+     },
+     {
+      "name": "Soil drainage conditions (score)",
+      "value": "0"
+     },
+     {
+      "name": "Soil consistency (score)",
+      "value": "0.3"
+     },
+     {
+      "name": "Soil slope (score)",
+      "value": "0.5"
+     },
+     {
+      "name": "Root growth impedance (score)",
+      "value": "0.2"
+     },
+     {
+      "name": "Soil % organic matter",
+      "value": "3"
+     },
+     {
+      "name": "Soil % silt",
+      "value": "7"
+     },
+     {
+      "name": "Soil extr. K (m.e. 100g-1)",
+      "value": "0.18"
+     },
+     {
+      "name": "Soil total extr. bases (m.e. 100g-1 T.E.B.)",
+      "value": "1.8"
+     },
+     {
+      "name": "Annual rainfall (mm)",
+      "value": "2000"
+     }
+    ],
+    "markers": [
+     {
+      "as": 4,
+      "kcl": 0,
+      "label": "a"
+     },
+     {
+      "as": 5,
+      "kcl": 0,
+      "label": "b"
+     },
+     {
+      "as": 8,
+      "kcl": 3,
+      "label": "c"
+     }
+    ],
+    "notes": [
+     "a, b and c = Optimum yield when value of 1 t CPO/(1 t AS + 1 t KCl) = 0.8, 1 and 1.4 respectively"
+    ],
+    "rows": [
+     [
+      8,
+      26.5,
+      27,
+      27.5,
+      27.8,
+      28.1,
+      28.3,
+      28.4,
+      28.6,
+      28.6
+     ],
+     [
+      7,
+      26.2,
+      26.8,
+      27.2,
+      27.5,
+      27.7,
+      27.9,
+      28,
+      28.1,
+      28.2
+     ],
+     [
+      6,
+      26,
+      26.4,
+      26.8,
+      27,
+      27.2,
+      27.4,
+      27.5,
+      27.6,
+      27.6
+     ],
+     [
+      5,
+      25.6,
+      26,
+      26.3,
+      26.5,
+      26.7,
+      26.8,
+      26.8,
+      26.9,
+      26.9
+     ],
+     [
+      4,
+      25.1,
+      25.4,
+      25.7,
+      25.8,
+      25.9,
+      26,
+      26,
+      26,
+      26
+     ],
+     [
+      3,
+      24.4,
+      24.7,
+      24.8,
+      24.9,
+      25,
+      25,
+      24.9,
+      24.9,
+      24.9
+     ],
+     [
+      2,
+      23.6,
+      23.7,
+      23.8,
+      23.8,
+      23.7,
+      23.7,
+      23.6,
+      23.5,
+      23.4
+     ],
+     [
+      1,
+      22.4,
+      22.4,
+      22.3,
+      22.2,
+      22.1,
+      22,
+      21.8,
+      21.7,
+      21.5
+     ],
+     [
+      0,
+      20.7,
+      20.6,
+      20.4,
+      20.2,
+      20,
+      19.8,
+      19.5,
+      19.3,
+      19.1
+     ]
+    ],
+    "table": "TABLE B3",
+    "title": "PREDICTED FFB YIELDS (t ha-1 yr-1) ON AN AVERAGE BUNGOR SERIES SOIL"
+   },
+   {
+    "columns": [
+     "AS",
+     "KCl 0",
+     "KCl 1",
+     "KCl 2",
+     "KCl 3",
+     "KCl 4",
+     "KCl 5",
+     "KCl 6",
+     "KCl 7",
+     "KCl 8"
+    ],
+    "header_params": [
+     {
+      "name": "Planting density (palms ha-1)",
+      "value": "138"
+     },
+     {
+      "name": "Soil drainage conditions (score)",
+      "value": "1"
+     },
+     {
+      "name": "Soil % clay",
+      "value": "25"
+     },
+     {
+      "name": "Soil % silt",
+      "value": "25"
+     },
+     {
+      "name": "Soil extr. K (m.e. 100g-1)",
+      "value": "0.1"
+     },
+     {
+      "name": "Soil total extractable cations (m.e. 100g-1 T.E.C.)",
+      "value": "7"
+     },
+     {
+      "name": "Annual rainfall (mm)",
+      "value": "1900"
+     },
+     {
+      "name": "Rainfall after fertiliser application (mm/3 months)",
+      "value": "475"
+     }
+    ],
+    "markers": [
+     {
+      "as": 1,
+      "kcl": 0,
+      "label": "a"
+     },
+     {
+      "as": 2,
+      "kcl": 0,
+      "label": "b"
+     },
+     {
+      "as": 4,
+      "kcl": 0,
+      "label": "c"
+     }
+    ],
+    "notes": [
+     "a, b and c = Optimum yield when value of 1 t CPO/(1 t AS + 1 t KCl) = 0.8, 1 and 1.4 respectively",
+     "Page 21"
+    ],
+    "rows": [
+     [
+      8,
+      26.5,
+      26.6,
+      26.6,
+      26.7,
+      26.8,
+      26.9,
+      27,
+      27.2,
+      27.3
+     ],
+     [
+      7,
+      26.3,
+      26.4,
+      26.5,
+      26.6,
+      26.7,
+      26.8,
+      26.9,
+      27,
+      27.2
+     ],
+     [
+      6,
+      26.2,
+      26.2,
+      26.3,
+      26.4,
+      26.5,
+      26.6,
+      26.7,
+      26.9,
+      27
+     ],
+     [
+      5,
+      26,
+      26,
+      26.1,
+      26.2,
+      26.3,
+      26.4,
+      26.5,
+      26.7,
+      26.8
+     ],
+     [
+      4,
+      25.7,
+      25.8,
+      25.9,
+      26,
+      26.1,
+      26.2,
+      26.3,
+      26.4,
+      26.6
+     ],
+     [
+      3,
+      25.4,
+      25.5,
+      25.6,
+      25.7,
+      25.8,
+      25.9,
+      26,
+      26.1,
+      26.3
+     ],
+     [
+      2,
+      25,
+      25.1,
+      25.2,
+      25.3,
+      25.4,
+      25.5,
+      25.6,
+      25.8,
+      25.9
+     ],
+     [
+      1,
+      24.6,
+      24.6,
+      24.7,
+      24.8,
+      24.9,
+      25,
+      25.2,
+      25.3,
+      25.4
+     ],
+     [
+      0,
+      24,
+      24.1,
+      24.2,
+      24.3,
+      24.4,
+      24.5,
+      24.6,
+      24.7,
+      24.9
+     ]
+    ],
+    "table": "TABLE B4",
+    "title": "PREDICTED FFB YIELDS (t ha-1 yr-1) ON AN AVERAGE CAREY SERIES SOIL"
+   }
+  ]
+ }
+}

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPENS — True-to-Document (PORIM Technology No. 13, 1986)</title>
+<style>
+  :root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --bg:#f8fafc; --green:#166534; --green2:#dcfce7; --blue:#1d4ed8; --amber:#92400e; --amber2:#fef3c7; --red:#991b1b; --red2:#fee2e2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif; color:var(--ink); background:var(--bg); font-size:14px; }
+  header { background:#0b3d2e; color:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:19px; letter-spacing:.2px; }
+  header .sub { font-size:12px; opacity:.85; margin-top:3px; }
+  header .badge { background:#14532d; border:1px solid #4ade80; color:#bbf7d0; padding:5px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; }
+  .wrap { display:grid; grid-template-columns: 360px 1fr; gap:18px; padding:18px 24px; max-width:1500px; margin:0 auto; }
+  @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr; padding:12px; } }
+  .wrap > * { min-width:0; }
+  @media (max-width: 520px) { .row3 { grid-template-columns:1fr; } .seg button { font-size:11px; padding:7px 2px; } header { padding:12px; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .card h2 { font-size:14px; margin:0 0 12px; text-transform:uppercase; letter-spacing:.6px; color:#0b3d2e; display:flex; justify-content:space-between; align-items:center; }
+  .card h2 small { text-transform:none; letter-spacing:0; color:var(--mut); font-weight:500; font-size:12px; }
+  label { display:block; font-size:12px; color:#334155; font-weight:600; margin:10px 0 4px; }
+  label .hint { font-weight:400; color:var(--mut); }
+  input, select { width:100%; padding:8px 9px; border:1px solid #cbd5e1; border-radius:7px; font-size:14px; background:#fff; color:var(--ink); }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .seg { display:flex; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; }
+  .seg button { flex:1; border:0; background:#fff; padding:8px 4px; font-size:12px; cursor:pointer; color:#334155; border-right:1px solid #e2e8f0; }
+  .seg button:last-child { border-right:0; }
+  .seg button.on { background:#0b3d2e; color:#fff; font-weight:600; }
+  .group-pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; margin-left:6px; }
+  .pill-sed { background:#ede9fe; color:#5b21b6; } .pill-all { background:#e0f2fe; color:#075985; } .pill-x { background:var(--red2); color:var(--red); }
+  .btn-link { background:none; border:0; color:var(--blue); cursor:pointer; padding:0; font-size:12px; text-decoration:underline; }
+  .kpis { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:12px; }
+  .kpi { border:1px solid var(--line); border-radius:9px; padding:12px; background:linear-gradient(#fff,#f8fafc); }
+  .kpi .l { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--mut); font-weight:600; }
+  .kpi .v { font-size:26px; font-weight:800; margin-top:4px; }
+  .kpi .u { font-size:12px; color:var(--mut); font-weight:500; }
+  .kpi .s { font-size:11px; color:var(--mut); margin-top:4px; }
+  .kpi.main { border-color:#86efac; background:linear-gradient(#f0fdf4,#fff); }
+  table.t { border-collapse:collapse; width:100%; font-size:13px; }
+  table.t th, table.t td { border:1px solid var(--line); padding:6px 8px; text-align:center; }
+  table.t th { background:#f1f5f9; font-weight:700; font-size:12px; }
+  table.t td.l, table.t th.l { text-align:left; }
+  tr.sel td { background:#ecfdf5; font-weight:700; }
+  .alert { border-radius:8px; padding:10px 12px; margin:8px 0; font-size:13px; line-height:1.45; }
+  .alert.warn { background:var(--amber2); color:var(--amber); border:1px solid #fcd34d; }
+  .alert.bad { background:var(--red2); color:var(--red); border:1px solid #fca5a5; }
+  .alert.info { background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; }
+  .alert.ok { background:var(--green2); color:var(--green); border:1px solid #86efac; }
+  ul.notes { margin:6px 0 0; padding-left:18px; line-height:1.55; }
+  .grid-wrap { overflow:auto; }
+  table.g { border-collapse:collapse; font-size:12px; margin:auto; }
+  table.g td, table.g th { width:52px; height:30px; text-align:center; border:1px solid #fff; }
+  table.g th { background:#f1f5f9; font-size:11px; }
+  table.g td { position:relative; color:#0f172a; }
+  table.g td.P { outline:3px solid #16a34a; outline-offset:-3px; font-weight:800; }
+  table.g td.M { box-shadow: inset 0 0 0 2px #7c3aed; }
+  table.g td sup { font-size:9px; color:#b45309; font-weight:800; margin-left:1px; }
+  .legend { font-size:12px; color:var(--mut); margin-top:8px; display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+  .legend span b { display:inline-block; width:14px; height:14px; vertical-align:-2px; margin-right:4px; border-radius:3px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button { border:1px solid #cbd5e1; background:#fff; padding:6px 12px; border-radius:999px; cursor:pointer; font-size:12px; }
+  .tabs button.on { background:#0b3d2e; color:#fff; border-color:#0b3d2e; }
+  .src { font-size:12px; color:var(--mut); }
+  .src a { color:var(--blue); }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size:12px; }
+  .vt td { font-size:12px; text-align:left; }
+  .pass { color:var(--green); font-weight:700; } .fail { color:var(--red); font-weight:700; }
+  .hidden { display:none !important; }
+  .scenario-chip { display:inline-block; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:700; }
+  .footer { text-align:center; color:var(--mut); font-size:12px; padding:10px 0 30px; }
+  dialog { border:0; border-radius:12px; max-width:min(1000px,95vw); max-height:90vh; padding:0; }
+  dialog .dh { position:sticky; top:0; background:#0b3d2e; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+  dialog .db { padding:16px; overflow:auto; }
+  dialog img { max-width:100%; border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OPENS — Fertiliser Recommendation (True-to-Document)</h1>
+    <div class="sub">Foster et al. (1986) · <i>Fertiliser recommendations for oil palm in Peninsular Malaysia (First approximation)</i> · PORIM Technology No. 13</div>
+  </div>
+  <span class="badge" id="valBadge" onclick="showTab('validation'); document.getElementById('tabsCard').scrollIntoView({behavior:'smooth'})">Validation: –</span>
+</header>
+
+<div class="wrap">
+  <!-- ============ INPUTS ============ -->
+  <aside>
+    <div class="card">
+      <h2>1 · Site <small id="groupTag"></small></h2>
+      <label>Soil series <span class="hint">(p.2 classification)</span></label>
+      <select id="series"></select>
+      <div style="margin-top:6px"><button class="btn-link" id="loadAvg">Fill with Table 6b average values for this series</button></div>
+
+      <label>Palm age (years)</label>
+      <input id="age" type="number" min="1" max="30" step="1" value="12">
+
+      <label>Annual rainfall (mm) <span class="hint">valid 1600–2400</span></label>
+      <input id="rain" type="number" step="10" value="2000">
+
+      <div id="sedInputs">
+        <label>Soil slope score <span class="hint">(Appendix A, Table A1)</span></label>
+        <select id="slope">
+          <option value="0">0 — none (&lt;6°)</option>
+          <option value="0.5" selected>0.5 — between none and minor</option>
+          <option value="1">1 — minor (6–12°)</option>
+          <option value="1.5">1.5 — between minor and serious</option>
+          <option value="2">2 — serious (&gt;12°)</option>
+        </select>
+        <div class="src" style="margin-top:4px">±0.5 for management (frond-pile arrangement, contouring); −0.5 max if applied more often than twice a year.</div>
+        <div class="row2">
+          <div><label>Soil extr. K <span class="hint">m.e./100 g</span></label><input id="extrK" type="number" step="0.01" value="0.13"></div>
+          <div><label>Soil T.E.B. <span class="hint">m.e./100 g</span></label><input id="teb" type="number" step="0.1" value="1.3"></div>
+        </div>
+        <div class="src" style="margin-top:4px">K/TEB = <b id="ktebOut">–</b> % · sample 0–30 cm in the avenues, ≥6 months after last fertiliser.</div>
+      </div>
+
+      <div id="allInputs" class="hidden">
+        <div class="row2">
+          <div><label>Soil drainage score</label>
+            <select id="drainage"><option value="0.6">0.6</option><option value="1" selected>1 — imperfect</option><option value="1.5">1.5</option><option value="2">2 — poor</option></select>
+          </div>
+          <div><label>Soil extr. K <span class="hint">m.e./100 g</span></label><input id="extrKa" type="number" step="0.05" value="0.3"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="immCard">
+      <h2>2 · Immature options <small>(years 1–8)</small></h2>
+      <label>Legume cover</label>
+      <div class="seg" id="legume"><button data-v="none">None</button><button data-v="average" class="on">Average</button><button data-v="vigorous">Very vigorous</button></div>
+      <label>Planting history <span class="hint">(sedentary only)</span></label>
+      <div class="seg" id="planting"><button data-v="new" class="on">New planting</button><button data-v="replant">Replant</button></div>
+    </div>
+
+    <div class="card" id="mktCard">
+      <h2>3 · Market <small>(mature only)</small></h2>
+      <div class="seg" id="mktMode"><button data-v="poor">Poor 0.8</button><button data-v="avg">Average 1.0</button><button data-v="good">Good 1.4</button><button data-v="prices" class="on">From prices</button></div>
+      <div id="priceInputs">
+        <div class="row3">
+          <div><label>CPO <span class="hint">RM/t</span></label><input id="cpo" type="number" step="10" value="4000"></div>
+          <div><label>AS <span class="hint">RM/t</span></label><input id="pAS" type="number" step="10" value="1500"></div>
+          <div><label>KCl <span class="hint">RM/t</span></label><input id="pK" type="number" step="10" value="2500"></div>
+        </div>
+        <div class="src" style="margin-top:6px">Market ratio = CPO ÷ (1 t AS + 1 t KCl) = <b id="ratioOut">–</b>. FFB value taken as CPO ÷ 5 = <b id="ffbOut">–</b> RM/t (document convention, p.11).</div>
+      </div>
+      <label style="margin-top:12px"><input type="checkbox" id="leafMg" style="width:auto; vertical-align:-2px"> Leaf analysis indicates Mg deficiency</label>
+    </div>
+  </aside>
+
+  <!-- ============ RESULTS ============ -->
+  <main>
+    <div id="scopeAlerts"></div>
+
+    <div class="card">
+      <h2>Recommendation <small id="recSource"></small></h2>
+      <div class="kpis" id="kpis"></div>
+      <div id="recWarnings"></div>
+      <div class="src" style="margin-top:10px">Rates are fertiliser product per palm per year, exactly as in the document (AS = ammonium sulphate, KCl = potassium chloride, CIRP = Christmas Island Rock Phosphate grade A, Kies. = kieserite). Other N/K/P/Mg sources can be used at equivalent nutrient rates (p.3).</div>
+    </div>
+
+    <div class="card" id="scenCard">
+      <h2>Market scenarios <small>Appendix C, interpolated to your site</small></h2>
+      <table class="t" id="scenTable"></table>
+    </div>
+
+    <div class="card" id="traceCard">
+      <h2>Interpolation trace <small id="traceSrc"></small></h2>
+      <div class="src" style="margin-bottom:8px">The document gives only a few values of the variable site factors and states that interpolation is necessary (p.15, p.26). These are the printed rows used and their weights.</div>
+      <div class="grid-wrap"><table class="t" id="traceTable"></table></div>
+    </div>
+
+    <div class="card" id="respCard">
+      <h2>N × K yield response, revenue, profit &amp; CRR <small id="respSrc"></small></h2>
+      <div class="tabs" id="respTabs"><button data-v="yield" class="on">FFB yield (t/ha/yr)</button><button data-v="revenue">Revenue gain (RM/ha/yr)</button><button data-v="profit">Profit (RM/ha/yr)</button><button data-v="crr">Cost/Revenue ratio (CRR)</button></div>
+      <div id="crrNote" class="alert info hidden" style="margin-top:0">CRR = fertiliser cost ÷ revenue gain (MEDS 1.1 style). <b>Not part of PORIM Tech. 13</b> — shown for comparison only. CRR &lt; 1 means the fertiliser pays for itself on average; the document's recommendation (P) is chosen on the <i>last</i> kg returning ≥20%, which is stricter than an average ratio. "–" = no revenue gain.</div>
+      <div class="grid-wrap"><table class="g" id="respGrid"></table></div>
+      <div class="legend">
+        <span><b style="outline:3px solid #16a34a; outline-offset:-3px; background:#fff"></b>P — max profit with ≥20% return on last kg (document's recommendation rule)</span>
+        <span><b style="box-shadow: inset 0 0 0 2px #7c3aed; background:#fff"></b>M — maximum profit</span>
+        <span><sup style="color:#b45309;font-weight:800">a b c</sup> optimum printed by the document for poor / average / good market</span>
+      </div>
+      <div id="respNote" class="src" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" id="guideCard">
+      <h2>Application guidance <small>document text</small></h2>
+      <ul class="notes" id="guidance"></ul>
+    </div>
+
+    <div class="card" id="tabsCard">
+      <div class="tabs" id="mainTabs">
+        <button data-v="validation" class="on">Validation tests</button>
+        <button data-v="errata">Document errata</button>
+        <button data-v="method">Method &amp; differences from MEDS 1.1</button>
+      </div>
+      <div id="tab-validation"></div>
+      <div id="tab-errata" class="hidden"></div>
+      <div id="tab-method" class="hidden"></div>
+    </div>
+  </main>
+</div>
+<div class="footer">Every figure on this page traces to a printed table in PORIM Technology No. 13. Click any table reference to view the scanned source page.</div>
+
+<dialog id="pageDlg"><div class="dh"><b id="pageDlgT"></b><button onclick="pageDlg.close()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">✕</button></div><div class="db"><img id="pageDlgImg" alt="source page"></div></dialog>
+
+<script src="opens_data.js"></script>
+<script src="opens_engine.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const D = window.OPENS_DATA, E = window.OPENS;
+const ALL_SERIES = ['Batu Anam','Bungor','Durian','Munchong','Pohoi','Rengam','Serdang','Briah','Carey','Linau','Selangor'];
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const half = x => (Math.round(x * 2) / 2).toFixed(1);
+
+/* ---------- page references ---------- */
+function pageOf(tableId) {
+  let m;
+  if ((m = /C(\d+)/.exec(tableId))) return 31 + (+m[1]);
+  if ((m = /B(\d+)/.exec(tableId))) return 25 + Math.floor((+m[1] - 1) / 2);
+  if (/Table 2/.test(tableId)) return 12;
+  if (/Table 3/.test(tableId)) return 13;
+  if (/6a/i.test(tableId)) return 18;
+  if (/6b/i.test(tableId)) return 19;
+  return null;
+}
+function ref(tableId, label) {
+  const p = pageOf(tableId);
+  return p ? `<a href="#" onclick="openPage(${p}, '${tableId}'); return false;">${label || tableId}</a>` : (label || tableId);
+}
+function openPage(p, t) { $('pageDlgT').textContent = `${t} — scanned page ${p} of 49`; $('pageDlgImg').src = `source_pages/p${String(p).padStart(2,'0')}.jpg`; $('pageDlg').showModal(); }
+
+/* ---------- init ---------- */
+const sel = $('series');
+sel.innerHTML = '<optgroup label="Inland sedentary soils (1:1 clay)">' + E.SEDENTARY.map(s => `<option>${s}</option>`).join('') + '</optgroup>' +
+  '<optgroup label="Coastal alluvial soils (2:1 clay)">' + E.ALLUVIAL.map(s => `<option>${s}</option>`).join('') + '</optgroup>' +
+  '<optgroup label="Not covered by OPENS"><option value="__other">Peat / volcanic / riverine alluvium / other</option></optgroup>';
+
+function segVal(id) { return document.querySelector(`#${id} button.on`).dataset.v; }
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  seg.querySelectorAll('button').forEach(b => b.classList.remove('on')); e.target.classList.add('on'); run();
+}));
+let respMode = 'yield';
+$('respTabs').addEventListener('click', e => { if (e.target.dataset.v) { respMode = e.target.dataset.v; $('respTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); run(); } });
+$('mainTabs').addEventListener('click', e => { if (e.target.dataset.v) showTab(e.target.dataset.v); });
+function showTab(v) { ['validation','errata','method'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== v)); $('mainTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+
+function loadAverages() {
+  const s = sel.value; const sp = D.series[s]; if (!sp) return;
+  $('rain').value = sp.rain;
+  if (E.soilGroup(s) === 'sedentary') { $('slope').value = String(sp.slope); $('extrK').value = sp.extrK; $('teb').value = sp.teb; }
+  else { $('drainage').value = String(sp.drainage); $('extrKa').value = sp.extrK; }
+}
+$('loadAvg').onclick = () => { loadAverages(); run(); };
+sel.addEventListener('change', () => { loadAverages(); run(); });
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', run));
+
+/* ---------- main render ---------- */
+function run() {
+  const series = sel.value;
+  const other = series === '__other';
+  const group = other ? null : E.soilGroup(series);
+  const age = parseFloat($('age').value);
+  const rain = parseFloat($('rain').value);
+  const mature = age > 8;
+  $('loadAvg').parentElement.classList.toggle('hidden', other);
+  $('guideCard').classList.toggle('hidden', other);
+  if (!other && !(isFinite(age) && age >= 1)) {
+    $('kpis').innerHTML = ''; $('recSource').textContent = ''; $('guidance').innerHTML = '';
+    $('recWarnings').innerHTML = '<div class="alert info">Enter a palm age of 1 year or more.</div>';
+    ['scenCard','traceCard','respCard'].forEach(id => $(id).classList.add('hidden'));
+    return;
+  }
+
+  $('groupTag').innerHTML = other ? '<span class="group-pill pill-x">NOT COVERED</span>' : group === 'sedentary' ? '<span class="group-pill pill-sed">INLAND SEDENTARY</span>' : '<span class="group-pill pill-all">COASTAL ALLUVIAL</span>';
+  $('sedInputs').classList.toggle('hidden', group !== 'sedentary');
+  $('allInputs').classList.toggle('hidden', group !== 'alluvial');
+  $('immCard').classList.toggle('hidden', mature);
+  $('mktCard').classList.toggle('hidden', !mature);
+  $('priceInputs').classList.toggle('hidden', segVal('mktMode') !== 'prices');
+  ['scenCard','traceCard','respCard'].forEach(id => $(id).classList.toggle('hidden', !mature || other));
+
+  const extrK = parseFloat($('extrK').value), teb = parseFloat($('teb').value);
+  $('ktebOut').textContent = (teb > 0 ? (100 * extrK / teb).toFixed(1) : '–');
+  const prices = { cpoPrice: parseFloat($('cpo').value), asPrice: parseFloat($('pAS').value), kclPrice: parseFloat($('pK').value) };
+  const ratio = E.marketRatio(prices);
+  $('ratioOut').textContent = isFinite(ratio) ? ratio.toFixed(2) : '–';
+  const ffb = prices.cpoPrice / 5; $('ffbOut').textContent = isFinite(ffb) ? ffb.toFixed(0) : '–';
+
+  // scope
+  const scope = other ? E.validity({ soilOther: true, rainfall: rain, age }) : E.validity({ series, age, rainfall: rain });
+  $('scopeAlerts').innerHTML = scope.map(w => `<div class="alert ${other ? 'bad' : 'warn'}">⚠ ${w}</div>`).join('');
+  if (other) { $('kpis').innerHTML = ''; $('recWarnings').innerHTML = '<div class="alert bad">OPENS (PORIM Tech. 13) gives no recommendation for this soil. Separate equations were to be developed for these anomalous soils (p.2).</div>'; $('recSource').textContent = ''; $('guidance').innerHTML = ''; return; }
+
+  let kp = '', warns = [], notes = [];
+  if (!mature) {
+    const r = E.immatureRecommendation({ series, age, legume: segVal('legume'), planting: segVal('planting') });
+    $('recSource').innerHTML = `Immaturity · ${ref('Table 2')} &amp; ${ref('Table 3')}`;
+    kp += kpi('Ammonium sulphate', f1(r.as), 'kg/palm/yr', r.legumeAdj ? `incl. legume adjustment ${r.legumeAdj > 0 ? '+' : ''}${r.legumeAdj}` : 'average legume cover', true);
+    kp += kpi('Potassium chloride', f1(r.kcl), 'kg/palm/yr', series === 'Linau' ? 'use equivalent bunch ash on Linau' : 'Table 2', true);
+    kp += kpi('CIRP (rock phosphate)', r.cirp.toFixed(2), 'kg/palm/yr', 'Table 3');
+    kp += kpi('Kieserite', r.kieserite.toFixed(2), 'kg/palm/yr', group === 'alluvial' ? 'none needed on coastal soils' : 'Table 3 · GML ⇒ raise KCl 20%');
+    warns = r.warnings; notes = r.notes;
+  } else {
+    let rec;
+    try {
+      const mk = segVal('mktMode');
+      rec = E.matureRecommendation({ series, age, rainfall: rain, slope: parseFloat($('slope').value), extrK: group === 'sedentary' ? extrK : parseFloat($('extrKa').value), teb, drainage: parseFloat($('drainage').value), market: mk === 'prices' ? null : mk, prices });
+    } catch (e) { $('recWarnings').innerHTML = `<div class="alert bad">${e.message}</div>`; return; }
+    const pm = E.matureP_Mg({ series, age, leafMgDeficient: $('leafMg').checked, kclRate: rec.chosen.kcl });
+    const ids = rec.table.split(' / ');
+    $('recSource').innerHTML = `Maturity · Appendix ${ids.map(i => ref(i)).join(' / ')}`;
+    const mlabel = rec.chosen.label === 'interpolated' ? `market ratio ${rec.ratio.toFixed(2)}` : `${{poor:'poor',avg:'average',good:'good'}[rec.chosen.label]} market`;
+    kp += kpi('Ammonium sulphate', half(rec.chosen.as), 'kg/palm/yr', `exact ${rec.chosen.as.toFixed(2)} · ${mlabel}`, true);
+    kp += kpi('Potassium chloride', half(rec.chosen.kcl), 'kg/palm/yr', `exact ${rec.chosen.kcl.toFixed(2)}`, true);
+    kp += kpi('Expected FFB yield', f1(rec.chosen.y), 't/ha/yr', `without N+K: ${f1(rec.y0)} t/ha/yr`);
+    kp += kpi('CIRP (rock phosphate)', pm.cirp.toFixed(1), 'kg/palm/yr', 'text rule p.15');
+    kp += kpi('Kieserite', pm.kieserite.toFixed(1), 'kg/palm/yr', 'text rule p.16');
+    warns = rec.warnings; notes = pm.notes;
+    if (rec.chosen.y < rec.y0 + 0.01 && rec.chosen.as + rec.chosen.kcl < 0.01) notes.unshift('No N or K fertiliser is economic at this site and market.');
+    notes.unshift('If the expected yield cannot be obtained, some factor other than N and K nutrition is likely to be limiting (p.26).');
+    renderScenarios(rec); renderTrace(rec); renderResponse(series, ratio);
+  }
+  $('kpis').innerHTML = kp;
+  $('recWarnings').innerHTML = warns.map(w => `<div class="alert warn">⚠ ${w}</div>`).join('');
+  $('guidance').innerHTML = [...notes, ...E.applicationGuidance(mature)].map(n => `<li>${n}</li>`).join('');
+}
+
+function kpi(l, v, u, s, main) { return `<div class="kpi ${main ? 'main' : ''}"><div class="l">${l}</div><div class="v">${v} <span class="u">${u}</span></div><div class="s">${s || ''}</div></div>`; }
+
+function renderScenarios(rec) {
+  const lab = { poor: 'Poor (0.8)', avg: 'Average (1.0)', good: 'Good (1.4)' };
+  let h = '<tr><th class="l">Market (CPO ÷ AS+KCl)</th><th>AS kg/palm</th><th>KCl kg/palm</th><th>Opt. yield t/ha</th><th>Gain over no N+K</th></tr>';
+  ['poor', 'avg', 'good'].forEach(m => {
+    const s = rec.scenarios[m];
+    const w = rec.marketWeights ? (rec.marketWeights.weights[m] || 0) : (rec.chosen.label === m ? 1 : 0);
+    h += `<tr class="${w > 0 ? 'sel' : ''}"><td class="l">${lab[m]}${w > 0 && w < 1 ? ` <span class="src">(weight ${(w * 100).toFixed(0)}%)</span>` : ''}</td><td>${s.as.toFixed(2)}</td><td>${s.kcl.toFixed(2)}</td><td>${s.y.toFixed(2)}</td><td>+${(s.y - rec.y0).toFixed(2)}</td></tr>`;
+  });
+  $('scenTable').innerHTML = h;
+}
+
+function renderTrace(rec) {
+  const dimsLab = { age: 'Age', rain: 'Rain mm', slope: 'Slope', kteb: 'K/TEB %', drainage: 'Drainage', extrk: 'Extr. K' };
+  $('traceSrc').innerHTML = 'query: ' + rec.dims.map(d => `${dimsLab[d]} = ${(+rec.query[d]).toFixed(d === 'kteb' ? 1 : 2).replace(/\.?0+$/, '')}`).join(' · ');
+  let h = '<tr>' + rec.dims.map(d => `<th>${dimsLab[d]}</th>`).join('') + '<th>Y no N+K</th><th>Poor AS/KCl/Y</th><th>Avg AS/KCl/Y</th><th>Good AS/KCl/Y</th><th>Weight</th></tr>';
+  rec.usedRows.sort((a, b) => b.weight - a.weight).forEach(({ row, weight }) => {
+    const c = m => `${row[m].as}/${row[m].kcl}/${row[m].y}`;
+    h += `<tr>${rec.dims.map(d => `<td>${row[d]}</td>`).join('')}<td>${row.y0}</td><td>${c('poor')}${row.misprint ? ' ⚠' : ''}</td><td>${c('avg')}</td><td>${c('good')}</td><td><b>${(weight * 100).toFixed(1)}%</b></td></tr>`;
+  });
+  $('traceTable').innerHTML = h;
+}
+
+function renderResponse(series, ratio) {
+  const B = D.B[series]; if (!B) return;
+  const prices = { ffbPrice: parseFloat($('cpo').value) / 5, asPrice: parseFloat($('pAS').value), kclPrice: parseFloat($('pK').value) };
+  const mk = segVal('mktMode');
+  if (mk !== 'prices') { // use the document's own convention for the chosen market
+    prices.asPrice = 400; prices.kclPrice = 400; prices.ffbPrice = E.MARKET[mk] * 800 / 5;
+  }
+  const r = E.responseEconomics(series, { ...prices, density: B.density });
+  $('respSrc').innerHTML = `${ref(B.id)} · average ${series} site, 12-year-old palms`;
+  $('crrNote').classList.toggle('hidden', respMode !== 'crr');
+  const vals = { yield: r.grid, revenue: r.revenue, profit: r.profit, crr: r.crr }[respMode];
+  const flat = vals.flat().filter(v => v != null); const lo = Math.min(...flat), hi = Math.max(...flat);
+  const color = v => {
+    if (v == null) return '#f1f5f9';
+    if (respMode === 'crr') { // low CRR = good (green), CRR >= 1 = loss (red)
+      if (v >= 1) return `hsl(0,60%,${Math.max(70, 92 - 10 * (v - 1))}%)`;
+      return `hsl(130,55%,${Math.max(45, 50 + 45 * v)}%)`;
+    }
+    if (respMode !== 'yield' && v < 0) return `hsl(0,55%,${Math.max(60, 92 - 32 * (v / lo))}%)`;
+    const t = hi === lo ? 0.5 : (v - Math.max(0, respMode === 'yield' ? lo : 0)) / (hi - Math.max(0, respMode === 'yield' ? lo : 0));
+    return `hsl(130,55%,${Math.max(45, 96 - 46 * t)}%)`;
+  };
+  const fmt = v => v == null ? '–' : respMode === 'yield' ? v.toFixed(1) : respMode === 'crr' ? v.toFixed(2) : v.toFixed(0);
+  let h = '<tr><th>AS ↓ / KCl →</th>' + [...Array(9).keys()].map(k => `<th>${k}</th>`).join('') + '</tr>';
+  for (let a = 8; a >= 0; a--) {
+    h += `<tr><th>${a}</th>`;
+    for (let k = 0; k <= 8; k++) {
+      const v = vals[a][k];
+      const cls = [(r.P.as === a && r.P.kcl === k) ? 'P' : '', (r.M.as === a && r.M.kcl === k) ? 'M' : ''].join(' ');
+      const mks = B.markers.filter(m => m.as === a && m.kcl === k).map(m => m.label).join('');
+      h += `<td class="${cls}" style="background:${color(v)}" title="AS ${a}, KCl ${k}: yield ${r.grid[a][k]} t/ha · revenue gain RM ${r.revenue[a][k].toFixed(0)} · cost RM ${r.cost[a][k].toFixed(0)} · profit RM ${r.profit[a][k].toFixed(0)}/ha · CRR ${r.crr[a][k] == null ? '–' : r.crr[a][k].toFixed(2)}">${fmt(v)}${mks ? `<sup>${mks}</sup>` : ''}</td>`;
+    }
+    h += '</tr>';
+  }
+  $('respGrid').innerHTML = h;
+  $('respNote').innerHTML = `Prices used: FFB RM ${prices.ffbPrice.toFixed(0)}/t, AS RM ${prices.asPrice}/t, KCl RM ${prices.kclPrice}/t, ${B.density} palms/ha. ` +
+    `<b>P</b> = ${r.P.as} AS + ${r.P.kcl} KCl (profit RM ${r.P.profit.toFixed(0)}/ha, ${r.P.y} t/ha, CRR ${r.crr[r.P.as][r.P.kcl] == null ? '–' : r.crr[r.P.as][r.P.kcl].toFixed(2)}) · <b>M</b> = ${r.M.as} AS + ${r.M.kcl} KCl (profit RM ${r.M.profit.toFixed(0)}/ha). ` +
+    `This grid is the document's 12-year average-site table (method of Tables 4–5); the recommendation above uses Appendix C, which adjusts for your age, rainfall, slope and soil K.`;
+}
+
+/* ---------- validation / errata / method ---------- */
+(function staticTabs() {
+  const v = D.validation; const pass = v.filter(t => t.pass).length;
+  $('valBadge').textContent = `Validation: ${pass}/${v.length} tests pass`;
+  $('tab-validation').innerHTML = `<div class="alert ${pass === v.length ? 'ok' : 'bad'}">${pass}/${v.length} automated checks pass (run by <span class="mono">build_data.py</span> on the transcribed tables).</div>
+    <div class="src" style="margin-bottom:8px">Every table was transcribed twice independently from 2000-px scans and compared cell by cell; disagreements were resolved against the scan. The checks below test internal consistency of the data and that the engine reproduces the document's own printed results.</div>
+    <div class="grid-wrap" style="max-height:420px"><table class="t vt"><tr><th>Result</th><th class="l">Test</th><th class="l">Detail</th></tr>` +
+    v.map(t => `<tr><td class="${t.pass ? 'pass' : 'fail'}">${t.pass ? 'PASS' : 'FAIL'}</td><td>${t.test}</td><td class="src">${t.detail}</td></tr>`).join('') + '</table></div>';
+  $('tab-errata').innerHTML = '<div class="src" style="margin-bottom:8px">Printing errors found in the 1986 document while building this tool:</div><ul class="notes">' + (D.errata || []).map(e => `<li>${e}</li>`).join('') + '</ul>';
+  $('tab-method').innerHTML = `
+  <ul class="notes">
+    <li><b>Why tables, not equations:</b> the document describes five prediction equations (p.9–11) but does not print their coefficients (they are in PORIM Occ. Papers 15 &amp; 16). It does print their complete outputs — Appendix B (9×9 yield grids for every soil series) and Appendix C (optimum AS/KCl for every combination of the variable site factors). Reproducing those tables is the only way to be exactly faithful to this document.</li>
+    <li><b>Mature N &amp; K:</b> multilinear interpolation between printed Appendix C rows over age (10–16), rainfall (1800/2200 mm sedentary; 1700/1900/2100 alluvial), slope score (0/0.5/1), K/TEB (5/10/15 %) or drainage and extr. K (alluvial). Outside the printed range the nearest row is used, with a warning.</li>
+    <li><b>Market:</b> poor / average / good = CPO ÷ (1 t AS + 1 t KCl) of 0.8 / 1.0 / 1.4; ratios in between are interpolated linearly.</li>
+    <li><b>Economic rule:</b> "maximum profit with a return of at least 20% on the last kg of fertiliser" (p.11) is implemented as maximising (Y − Y₀)·FFB − 1.2 × fertiliser cost. This reproduces the worked example (Table 5: 4 AS + 3 KCl) and all 33 printed optima in Appendix B within the 0.1 t print rounding.</li>
+    <li><b>Immature:</b> Table 2 (AS, KCl) with the legume-cover adjustment; Table 3 (CIRP, kieserite) by soil group and new planting / replant.</li>
+    <li><b>Mature P &amp; Mg:</b> p.15–16 text rules (2.5 kg CIRP sedentary, 2 kg alluvial; kieserite only when leaf analysis indicates need, ≤1 kg and ≤ KCl rate; none on coastal soils).</li>
+  </ul>
+  <table class="t" style="margin-top:12px">
+    <tr><th class="l">Item</th><th class="l">MEDS 1.1 / current dashboard</th><th class="l">This version</th></tr>
+    <tr><td class="l">Inland N×K response</td><td class="l">One hard-coded matrix for all soils</td><td class="l">Per-series printed tables; responds to age, rain, slope, soil K</td></tr>
+    <tr><td class="l">Coastal response</td><td class="l">Broken surface (yields → 0)</td><td class="l">Appendix C (Briah, Carey, Linau, Selangor)</td></tr>
+    <tr><td class="l">Unused inputs</td><td class="l">rain, slope, silt, consistency, root ignored</td><td class="l">All variable factors used; permanent factors fixed per series as printed</td></tr>
+    <tr><td class="l">Optimum</td><td class="l">CRR ≈ 0.30 highlight</td><td class="l">≥20% return on last kg; 3 market scenarios</td></tr>
+    <tr><td class="l">Rate range</td><td class="l">N 0–6, K 0–5</td><td class="l">AS 0–8, KCl 0–8</td></tr>
+    <tr><td class="l">Immature palms</td><td class="l">Mature regression</td><td class="l">Tables 2 &amp; 3</td></tr>
+    <tr><td class="l">Scope checks</td><td class="l">None</td><td class="l">Rainfall, age, soil type warnings</td></tr>
+  </table>`;
+})();
+
+loadAverages();
+run();
+</script>
+</body>
+</html>

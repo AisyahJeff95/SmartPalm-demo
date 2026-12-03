@@ -23,8 +23,8 @@
 
     <!-- Supabase JS Client & Auth Modules -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase-config.js?v=20261104b"></script>
-    <script src="js/auth.js"></script>
+    <script src="js/supabase-config.js?v=20261203a"></script>
+    <script src="js/auth.js?v=20261203a"></script>
     <style>
         .sp-notif-page-stage {
             height: 100%;
@@ -110,6 +110,43 @@
         .sp-notif-page-row.highlighted {
             background: rgba(16, 185, 129, 0.10);
             border-left: 3px solid #34d399;
+        }
+        .sp-owner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.1px;
+            vertical-align: middle;
+        }
+        .sp-owner-badge.client {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.38);
+        }
+        .sp-owner-badge.admin {
+            background: rgba(168, 85, 247, 0.16);
+            color: #d8b4fe;
+            border: 1px solid rgba(168, 85, 247, 0.42);
+        }
+        .sp-notif-user-select {
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: #f8fafc;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            min-width: 190px;
+        }
+        .sp-notif-user-select:focus {
+            outline: none;
+            border-color: #38bdf8;
         }
     </style>
 </head>
@@ -284,7 +321,7 @@
                             All Notifications
                         </h1>
                         <div style="font-size: 13.5px; color: #94a3b8; margin-top: 3px;">
-                            Completed satellite foliar prediction run logs (<span id="sp-notif-page-total-count">0</span> total)
+                            <span id="sp-notif-page-scope-label">Completed satellite foliar prediction run logs</span> (<span id="sp-notif-page-total-count">0</span> total)
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
@@ -299,8 +336,13 @@
                         <button type="button" class="sp-notif-page-tab active" data-filter-mode="all" onclick="filterFullNotificationsPage('all', this)">All Notifications</button>
                         <button type="button" class="sp-notif-page-tab" data-filter-mode="runs" onclick="filterFullNotificationsPage('runs', this)">Completed Runs</button>
                     </div>
-                    <div style="min-width: 240px;">
-                        <input type="text" id="sp-notif-page-search" class="sp-sched-input" placeholder="Filter by estate, date, or folder..." style="height: 34px; font-size: 12.5px;" oninput="filterFullNotificationsPage(window._activeNotifFilter || 'all')" />
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <select id="sp-notif-user-filter" class="sp-notif-user-select" style="display: none;" onchange="filterFullNotificationsPage(window._activeNotifFilter || 'all')" title="Filter run history by user (Admin only)">
+                            <option value="">All Users</option>
+                        </select>
+                        <div style="min-width: 240px;">
+                            <input type="text" id="sp-notif-page-search" class="sp-sched-input" placeholder="Filter by estate, date, folder, or user..." style="height: 34px; font-size: 12.5px;" oninput="filterFullNotificationsPage(window._activeNotifFilter || 'all')" />
+                        </div>
                     </div>
                 </div>
 
@@ -342,14 +384,11 @@
     </div>
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase-config.js?v=20261112b"></script>
-    <script src="js/auth.js?v=20261112b"></script>
-    <script src="js/i18n.js?v=20261112b"></script>
-    <script src="js/nav.js?v=20261112b"></script>
-    <script src="js/prediction_cache_history.js?v=20261112b"></script>
-    <script src="js/home_dashboard_data.js?v=20261112b"></script>
-    <script src="js/home_dashboard.js?v=20261112b"></script>
-    <script src="js/top-panel.js?v=20261112b"></script>
+    <script src="js/i18n.js?v=20261203a"></script>
+    <script src="js/nav.js?v=20261203a"></script>
+    <script src="js/prediction_cache_history.js?v=20261203a"></script>
+    <script src="js/home_dashboard_data.js?v=20261203a"></script>
+    <script src="js/home_dashboard.js?v=20261203a"></script>
+    <script src="js/top-panel.js?v=20261203a"></script>
 </body>
 </html>

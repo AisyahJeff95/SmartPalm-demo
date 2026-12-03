@@ -72,10 +72,17 @@
     }
 
     function getRuns() {
+        const u = typeof window.getCurrentPalmnexUser === 'function' ? window.getCurrentPalmnexUser() : null;
+        if (window.PALMNEX_REQUIRE_LOGIN && !(u && (u.id || u.username || u.email))) {
+            return [];
+        }
         const activeStorageGroup = typeof window.getCurrentPalmnexStorageGroup === 'function'
             ? window.getCurrentPalmnexStorageGroup()
             : 'storage_all';
-        const isClientPrivateStorage = (activeStorageGroup && activeStorageGroup !== 'storage_all');
+        const isAdmin = typeof window.isPalmnexHistoryAdmin === 'function'
+            ? window.isPalmnexHistoryAdmin()
+            : (activeStorageGroup === 'storage_all');
+        const isClientPrivateStorage = !isAdmin;
 
         const live = Array.isArray(window.PREDICTION_RUN_HISTORY) ? window.PREDICTION_RUN_HISTORY : [];
         let lsV2 = [];
@@ -92,11 +99,12 @@
             const folder = r.folderName || r.folder_name;
             if (!folder || seen.has(folder)) return;
             if (isClientPrivateStorage) {
-                const runGroup = r.storageGroup || r.storage_group || '';
+                const runGroup = r.storageGroup || r.storage_group || 'storage_all';
                 if (runGroup !== activeStorageGroup) return;
             }
             seen.add(folder);
             const dt = formatTopPanelRunTime(r.timestamp, folder, r.mtime);
+            const owner = typeof window.formatPalmnexRunOwner === 'function' ? window.formatPalmnexRunOwner(r) : null;
             result.push({
                 id: `run-${folder}`,
                 folderName: folder,
@@ -104,7 +112,9 @@
                 estateName: r.estateName || r.estate_name || folder,
                 date: dt.date,
                 time: dt.time,
-                storageLocation: `outputs/${folder}`
+                storageLocation: `outputs/${folder}`,
+                owner,
+                isAdminView: isAdmin
             });
         });
         return result;
@@ -146,6 +156,8 @@
                 time: r.time || '—',
                 date: r.date || 'Recent Run',
                 savedIn: whereSaved,
+                owner: r.owner || null,
+                isAdminView: Boolean(r.isAdminView),
                 titleHtml: `Run for <b>${r.estateName}</b> completed at <b>${r.time}</b>, <b>${r.date}</b>, saved in <b>${whereSaved}</b>`,
                 unread: readMap[notifId] !== undefined ? !readMap[notifId] : (idx < 4),
                 actionType: 'run'
@@ -191,6 +203,7 @@
                     <div class="sp-notif-dd-body">
                         <div class="sp-notif-dd-text">${item.titleHtml}</div>
                         <div class="sp-notif-dd-sub">
+                            ${item.type === 'run' && item.isAdminView && item.owner ? `<span style="color:${item.owner.isAdminOwner ? '#d8b4fe' : '#7dd3fc'};font-weight:700;">👤 ${item.owner.label}</span>` : ''}
                             <span>${item.date} • ${item.time}</span>
                             <span style="color:#38bdf8;font-weight:600;">Open →</span>
                         </div>

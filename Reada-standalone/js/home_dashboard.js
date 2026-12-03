@@ -1360,7 +1360,47 @@
         return null;
     }
 
+    function getHistoryViewerContext() {
+        const u = (typeof window.getCurrentPalmnexUser === 'function') ? window.getCurrentPalmnexUser() : null;
+        const isAuthenticated = Boolean((u && (u.id || u.username || u.email)) || !window.PALMNEX_REQUIRE_LOGIN);
+        const activeStorageGroup = (typeof window.getCurrentPalmnexStorageGroup === 'function')
+            ? (window.getCurrentPalmnexStorageGroup() || 'storage_all')
+            : 'storage_all';
+        const isAdmin = isAuthenticated && (
+            (typeof window.isPalmnexHistoryAdmin === 'function')
+                ? window.isPalmnexHistoryAdmin()
+                : (activeStorageGroup === 'storage_all')
+        );
+        return { isAuthenticated, isAdmin, activeStorageGroup, user: u };
+    }
+
+    function resolveRunOwnerMeta(run) {
+        if (typeof window.formatPalmnexRunOwner === 'function') {
+            return window.formatPalmnexRunOwner(run);
+        }
+        const sg = String((run && (run.storageGroup || run.storage_group)) || 'storage_all').trim();
+        const cc = String((run && (run.companyCode || run.company_code)) || 'palmnex').trim().toLowerCase();
+        const rawBy = String((run && (run.createdBy || run.created_by)) || '').trim();
+        const rawEmail = String((run && (run.userEmail || run.user_email)) || '').trim();
+        let username = rawBy || (rawEmail.includes('@') ? rawEmail.split('@')[0] : '') || (sg.startsWith('storage_') && sg !== 'storage_all' ? sg.slice(8) : 'Admin');
+        const isAdminOwner = (sg === 'storage_all' || cc === 'palmnex' || /^admin/i.test(username));
+        return {
+            ownerKey: (sg && sg !== 'storage_all') ? sg : `admin:${username.toLowerCase()}`,
+            username,
+            email: rawEmail,
+            storageGroup: sg,
+            companyCode: cc,
+            companyLabel: isAdminOwner ? 'Palmnex Admin' : cc.toUpperCase(),
+            isAdminOwner,
+            label: isAdminOwner ? `${username} (Palmnex Admin)` : `${username} • ${cc.toUpperCase()}`,
+            searchText: `${username} ${rawEmail} ${cc} ${sg}`.toLowerCase()
+        };
+    }
+
     function getCombinedRunHistory() {
+        const ctx = getHistoryViewerContext();
+        if (!ctx.isAuthenticated) return [];
+
         const liveRuns = Array.isArray(window.PREDICTION_RUN_HISTORY) ? window.PREDICTION_RUN_HISTORY : [];
         let lsRunsV2 = [];
         let lsRunsV1 = [];
@@ -1380,6 +1420,11 @@
             if (!r) return;
             const key = r.folderName || r.folder_name || (r.estateName && r.timestamp ? `${r.estateName}_${r.timestamp}` : '');
             if (!key || seen.has(key)) return;
+
+            const runStorageGroup = r.storageGroup || r.storage_group || 'storage_all';
+            if (!ctx.isAdmin && runStorageGroup !== ctx.activeStorageGroup) {
+                return;
+            }
             seen.add(key);
 
             const shpKey = r.shpKey || r.shp_key || r.estate_key || '';
@@ -1404,7 +1449,11 @@
                 acquisitionDate: acqDate,
                 timestamp: r.timestamp || r.createdAt || r.created_at || '',
                 mtime: r.mtime || 0,
-                totalBlocks: totalBlocks
+                totalBlocks: totalBlocks,
+                storageGroup: runStorageGroup,
+                companyCode: r.companyCode || r.company_code || 'palmnex',
+                createdBy: r.createdBy || r.created_by || '',
+                userEmail: r.userEmail || r.user_email || ''
             });
         });
         return merged;
@@ -1658,6 +1707,7 @@
         });
 
         // 2. Completed prediction run notifications (true history only)
+        const ctx = getHistoryViewerContext();
         runs.forEach((r, idx) => {
             const id = `notif-run-${r.folderName}`;
             const estateLabel = formatEstateRunName(r.estateName);
@@ -1668,6 +1718,7 @@
             const acqDate = r.acquisitionDate || dateStr;
             const blkPart = blkCount ? `${blkCount} blocks • ` : '';
             const sentinelPart = acqDate ? `Sentinel-2 (${acqDate})` : 'Sentinel-2 10m';
+            const owner = resolveRunOwnerMeta(r);
 
             items.push({
                 id,
@@ -1681,8 +1732,10 @@
                 folderName: r.folderName,
                 totalBlocks: blkCount,
                 acquisitionDate: acqDate,
+                owner,
+                isAdminView: ctx.isAdmin,
                 htmlText: `Run for <b>${estateLabel}</b> completed at <b>${timeStr}</b>, <b>${dateStr}</b>, saved in <b>${whereStr}</b>`,
-                plainText: `Run for ${estateLabel} completed at ${timeStr}, ${dateStr}, saved in ${whereStr}`,
+                plainText: `Run for ${estateLabel} completed at ${timeStr}, ${dateStr}, saved in ${whereStr}${ctx.isAdmin ? ` ${owner.searchText}` : ''}`,
                 subText: `${blkPart}${sentinelPart}`,
                 timeAgo: `${dateStr}, ${timeStr}`,
                 href: `notifications.html?id=${encodeURIComponent(id)}`
@@ -1723,6 +1776,7 @@
                     <div class="sp-notif-dd-body">
                         <div class="sp-notif-dd-text">${item.htmlText}</div>
                         <div class="sp-notif-dd-sub">
+                            ${item.type === 'run' && item.isAdminView && item.owner ? `<span style="color:${item.owner.isAdminOwner ? '#d8b4fe' : '#7dd3fc'}; font-weight:700;">👤 ${item.owner.label}</span><span>•</span>` : ''}
                             <span>${item.subText}</span>
                         </div>
                     </div>
@@ -1803,30 +1857,71 @@
             headingEl.textContent = activeNotifPageFilter === 'runs' ? 'Run History' : 'All Notifications';
         }
 
+        const ctx = getHistoryViewerContext();
+        const scopeLabelEl = document.getElementById('sp-notif-page-scope-label');
+        if (scopeLabelEl) {
+            scopeLabelEl.textContent = ctx.isAdmin
+                ? "All users' satellite foliar prediction run logs (Admin View)"
+                : 'Your satellite foliar prediction run logs';
+        }
+
         const searchInput = document.getElementById('sp-notif-page-search');
         const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
         const urlParams = new URLSearchParams(window.location.search);
         const highlightId = urlParams.get('id');
 
         const allItems = window.getSmartPalmNotifications();
+        const runItems = allItems.filter(i => i.type === 'run');
         const totalEl = document.getElementById('sp-notif-page-total-count');
         const unreadEl = document.getElementById('sp-notif-page-unread-count');
 
+        // Admin-only User Filter dropdown
+        const userFilterEl = document.getElementById('sp-notif-user-filter');
+        let selectedUserKey = '';
+        if (userFilterEl) {
+            if (ctx.isAdmin) {
+                userFilterEl.style.display = 'inline-block';
+                const prevVal = userFilterEl.value || '';
+                const ownerMap = new Map();
+                runItems.forEach(item => {
+                    if (!item.owner) return;
+                    const prev = ownerMap.get(item.owner.ownerKey);
+                    ownerMap.set(item.owner.ownerKey, {
+                        label: item.owner.label,
+                        count: (prev ? prev.count : 0) + 1
+                    });
+                });
+                const sortedOwners = Array.from(ownerMap.entries()).sort((a, b) => a[1].label.localeCompare(b[1].label));
+                userFilterEl.innerHTML = `<option value="">All Users (${sortedOwners.length})</option>` +
+                    sortedOwners.map(([k, info]) => `<option value="${String(k).replace(/"/g, '&quot;')}">${info.label} (${info.count})</option>`).join('');
+                if (prevVal && ownerMap.has(prevVal)) {
+                    userFilterEl.value = prevVal;
+                }
+                selectedUserKey = userFilterEl.value || '';
+            } else {
+                userFilterEl.style.display = 'none';
+                userFilterEl.value = '';
+            }
+        }
+
         const filtered = allItems.filter(item => {
             if (activeNotifPageFilter === 'runs' && item.type !== 'run') return false;
+            if (ctx.isAdmin && selectedUserKey) {
+                if (item.type !== 'run' || !item.owner || item.owner.ownerKey !== selectedUserKey) return false;
+            }
             if (query && !item.plainText.toLowerCase().includes(query) && !item.subText.toLowerCase().includes(query)) {
                 return false;
             }
             return true;
         });
 
-        if (totalEl) totalEl.textContent = activeNotifPageFilter === 'runs' ? allItems.filter(i => i.type === 'run').length : allItems.length;
+        if (totalEl) totalEl.textContent = (activeNotifPageFilter === 'runs' || selectedUserKey) ? filtered.length : allItems.length;
         if (unreadEl) unreadEl.textContent = allItems.filter(i => i.unread).length;
 
         if (!filtered.length) {
             container.innerHTML = `
                 <div style="padding: 42px 20px; text-align: left; color: #94a3b8; font-size: 14px;">
-                    ${activeNotifPageFilter === 'runs' ? 'No completed prediction runs found in history yet.' : 'No notifications match the selected filter.'}
+                    ${activeNotifPageFilter === 'runs' ? 'No completed prediction runs found in your history yet.' : 'No notifications match the selected filter.'}
                 </div>
             `;
             return;
@@ -1843,6 +1938,10 @@
             const safeDate = String(item.acquisitionDate || '').replace(/'/g, "\\'");
             const safeKey = String(item.shpKey || item.estateLabel || '').replace(/'/g, "\\'");
 
+            const ownerBadgeHtml = (ctx.isAdmin && item.type === 'run' && item.owner)
+                ? `<span class="sp-owner-badge ${item.owner.isAdminOwner ? 'admin' : 'client'}" title="Belongs to ${item.owner.label}${item.owner.email ? ' (' + item.owner.email + ')' : ''}">👤 Belongs to: ${item.owner.label}</span>`
+                : '';
+
             const actionBtnHtml = item.type === 'profile'
                 ? `<button type="button" class="sp-sched-btn" style="padding: 7px 14px; font-size: 12.5px;" onclick="openAuthModal('signin')">Update Profile</button>`
                 : `<button type="button" class="sp-sched-btn" title="Download Data" aria-label="Download Data" style="width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 9px;" onclick="if(window.downloadSavedRunSixPageRasters){window.downloadSavedRunSixPageRasters('${safeFolder}','${safeEstate}','${safeDate}','${safeKey}');}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`;
@@ -1853,8 +1952,9 @@
                         ${iconSvg}
                     </div>
                     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px;">
-                        <div style="font-size: 14.5px; color: #f8fafc; line-height: 1.45;">
-                            ${item.htmlText}
+                        <div style="font-size: 14.5px; color: #f8fafc; line-height: 1.45; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span>${item.htmlText}</span>
+                            ${ownerBadgeHtml}
                         </div>
                         <div style="font-size: 12.5px; color: #94a3b8; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                             <span>${item.subText}</span>

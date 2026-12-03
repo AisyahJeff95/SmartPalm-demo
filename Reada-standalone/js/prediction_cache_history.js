@@ -181,17 +181,30 @@
         return summary;
     }
 
+    function getActiveUserObj() {
+        if (typeof window.getCurrentPalmnexUser === 'function') {
+            const u = window.getCurrentPalmnexUser();
+            if (u) return u;
+        }
+        try {
+            const raw = localStorage.getItem('palmnex_user_session');
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+    }
+
+    function isHistoryViewerAuthenticated() {
+        const u = getActiveUserObj();
+        if (u && (u.id || u.username || u.email)) return true;
+        return !window.PALMNEX_REQUIRE_LOGIN;
+    }
+
     function getActiveStorageGroup() {
         if (typeof window.getCurrentPalmnexStorageGroup === 'function') {
             return window.getCurrentPalmnexStorageGroup() || 'storage_all';
         }
-        try {
-            const raw = localStorage.getItem('palmnex_user_session');
-            if (raw) {
-                const u = JSON.parse(raw);
-                if (u && u.storage_group) return u.storage_group;
-            }
-        } catch (e) {}
+        const u = getActiveUserObj();
+        if (u && u.storage_group) return u.storage_group;
         return 'storage_all';
     }
 
@@ -199,15 +212,87 @@
         if (typeof window.getCurrentPalmnexCompanyCode === 'function') {
             return window.getCurrentPalmnexCompanyCode() || 'palmnex';
         }
-        try {
-            const raw = localStorage.getItem('palmnex_user_session');
-            if (raw) {
-                const u = JSON.parse(raw);
-                if (u && u.company_code) return u.company_code;
-            }
-        } catch (e) {}
+        const u = getActiveUserObj();
+        if (u && u.company_code) return u.company_code;
         return 'palmnex';
     }
+
+    function getActiveUsername() {
+        const u = getActiveUserObj();
+        if (!u) return '';
+        if (u.username && String(u.username).trim()) return String(u.username).trim();
+        if (u.email && String(u.email).includes('@')) return String(u.email).split('@')[0].trim();
+        return '';
+    }
+
+    function getActiveUserEmail() {
+        const u = getActiveUserObj();
+        return (u && u.email) ? String(u.email).trim() : '';
+    }
+
+    function getActiveUserId() {
+        const u = getActiveUserObj();
+        const id = u && u.id ? String(u.id).trim() : '';
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : null;
+    }
+
+    function isPalmnexHistoryAdmin() {
+        if (!isHistoryViewerAuthenticated()) return false;
+        const sg = getActiveStorageGroup();
+        const tier = (typeof window.getCurrentPalmnexAccessTier === 'function')
+            ? String(window.getCurrentPalmnexAccessTier() || '').toUpperCase()
+            : '';
+        return sg === 'storage_all' || tier === 'C';
+    }
+    window.isPalmnexHistoryAdmin = isPalmnexHistoryAdmin;
+
+    const COMPANY_DISPLAY_MAP = {
+        palmnex: 'Palmnex Admin',
+        benta: 'Benta Wawasan',
+        fgv: 'FGV Holdings',
+        ssb: 'Sabah Softwoods',
+        achijaya: 'Achi Jaya',
+        mpob: 'MPOB'
+    };
+
+    function formatPalmnexRunOwner(run) {
+        const r = run || {};
+        const sg = String(r.storageGroup || r.storage_group || 'storage_all').trim();
+        const cc = String(r.companyCode || r.company_code || 'palmnex').trim().toLowerCase();
+        const rawEmail = String(r.userEmail || r.user_email || '').trim();
+        const rawCreatedBy = String(r.createdBy || r.created_by || '').trim();
+
+        let username = rawCreatedBy;
+        if (!username && rawEmail && rawEmail.includes('@')) {
+            username = rawEmail.split('@')[0].trim();
+        }
+        if (!username && sg && sg !== 'storage_all' && sg.toLowerCase().startsWith('storage_')) {
+            username = sg.slice('storage_'.length);
+        }
+        const isAdminOwner = (sg === 'storage_all' || cc === 'palmnex' || /^admin/i.test(username));
+        if (!username) {
+            username = isAdminOwner ? 'Admin' : (cc || 'Client');
+        }
+
+        const companyLabel = COMPANY_DISPLAY_MAP[cc] || (cc ? cc.toUpperCase() : 'Palmnex');
+        const ownerKey = (sg && sg !== 'storage_all') ? sg : `admin:${username.toLowerCase()}`;
+        const label = isAdminOwner
+            ? `${username} (${companyLabel})`
+            : `${username} • ${companyLabel}`;
+
+        return {
+            ownerKey,
+            username,
+            email: rawEmail,
+            storageGroup: sg,
+            companyCode: cc,
+            companyLabel,
+            isAdminOwner,
+            label,
+            searchText: `${username} ${rawEmail} ${companyLabel} ${cc} ${sg}`.toLowerCase()
+        };
+    }
+    window.formatPalmnexRunOwner = formatPalmnexRunOwner;
 
     function saveLocalHistoryMeta(list) {
         try {
@@ -230,6 +315,8 @@
                     blockSummary: item.blockSummary || item.block_summary || null,
                     storageGroup: item.storageGroup || item.storage_group || 'storage_all',
                     companyCode: item.companyCode || item.company_code || 'palmnex',
+                    createdBy: item.createdBy || item.created_by || '',
+                    userEmail: item.userEmail || item.user_email || '',
                     timestamp: item.timestamp || new Date().toISOString(),
                     mtime: item.mtime || Date.now() / 1000,
                     hasOverlays: Boolean(item.overlays || item.hasOverlays || item.has_overlays)
@@ -308,6 +395,7 @@
                 : new Date().toISOString();
 
             const ovLite = buildLightweightOverlaysMeta(record.overlays);
+            const activeUserId = record.userId || record.user_id || getActiveUserId();
             const rowPayload = {
                 folder_name: folderName,
                 shp_key: shpKey || '',
@@ -322,8 +410,13 @@
                 overlays: ovLite ? ovLite.meta : null,
                 storage_group: record.storageGroup || record.storage_group || getActiveStorageGroup(),
                 company_code: record.companyCode || record.company_code || getActiveCompanyCode(),
+                created_by: record.createdBy || record.created_by || getActiveUsername() || null,
+                user_email: record.userEmail || record.user_email || getActiveUserEmail() || null,
                 created_at: createdIso
             };
+            if (activeUserId) {
+                rowPayload.user_id = activeUserId;
+            }
 
             const sb = resolveSupabaseClient();
             if (sb) {
@@ -356,20 +449,32 @@
 
     async function fetchSupabaseHistory() {
         try {
+            if (!isHistoryViewerAuthenticated()) return [];
+            const activeStorageGroup = getActiveStorageGroup();
+            const isClientPrivateStorage = !isPalmnexHistoryAdmin();
+            const rowLimit = isClientPrivateStorage ? 100 : 150;
+
             let rows = null;
             const sb = resolveSupabaseClient();
             if (sb) {
-                const { data, error } = await sb
+                let q = sb
                     .from('prediction_runs')
                     .select('*')
                     .order('created_at', { ascending: false })
-                    .limit(60);
+                    .limit(rowLimit);
+                if (isClientPrivateStorage && activeStorageGroup) {
+                    q = q.eq('storage_group', activeStorageGroup);
+                }
+                const { data, error } = await q;
                 if (!error && Array.isArray(data)) {
                     rows = data;
                 }
             }
             if (!rows) {
-                const apiUrl = `${window.SUPABASE_URL || SB_FALLBACK_URL}/rest/v1/prediction_runs?select=*&order=created_at.desc&limit=60`;
+                const sgFilter = (isClientPrivateStorage && activeStorageGroup)
+                    ? `&storage_group=eq.${encodeURIComponent(activeStorageGroup)}`
+                    : '';
+                const apiUrl = `${window.SUPABASE_URL || SB_FALLBACK_URL}/rest/v1/prediction_runs?select=*${sgFilter}&order=created_at.desc&limit=${rowLimit}`;
                 const apiKey = window.SUPABASE_ANON_KEY || SB_FALLBACK_KEY;
                 const restRes = await fetch(apiUrl, {
                     headers: {
@@ -402,6 +507,9 @@
                     blockSummary: row.block_summary || null,
                     storageGroup: row.storage_group || 'storage_all',
                     companyCode: row.company_code || 'palmnex',
+                    createdBy: row.created_by || '',
+                    userEmail: row.user_email || '',
+                    userId: row.user_id || '',
                     timestamp: ts,
                     mtime: row.created_at ? (new Date(row.created_at).getTime() / 1000) : 0,
                     hasOverlays: true
@@ -533,6 +641,9 @@
             blockSummary: computedSummary,
             storageGroup: entry.storageGroup || entry.storage_group || getActiveStorageGroup(),
             companyCode: entry.companyCode || entry.company_code || getActiveCompanyCode(),
+            createdBy: entry.createdBy || entry.created_by || getActiveUsername(),
+            userEmail: entry.userEmail || entry.user_email || getActiveUserEmail(),
+            userId: entry.userId || entry.user_id || getActiveUserId(),
             timestamp: new Date().toISOString(),
             mtime: Date.now() / 1000,
             hasOverlays: Boolean(normOverlays),
@@ -749,17 +860,29 @@
     }
 
     async function refreshMergedHistory() {
+        if (!isHistoryViewerAuthenticated()) {
+            window.PREDICTION_RUN_HISTORY = [];
+            window.PREDICTION_CACHE_BY_ESTATE = {};
+            if (typeof window.renderRightNotificationsAndSchedules === 'function') window.renderRightNotificationsAndSchedules();
+            if (typeof window.renderFullNotificationsPage === 'function') window.renderFullNotificationsPage();
+            if (typeof window.renderTopNotifDropdown === 'function') window.renderTopNotifDropdown();
+            return [];
+        }
+
+        const activeStorageGroup = getActiveStorageGroup();
+        const isClientPrivateStorage = !isPalmnexHistoryAdmin();
+
         const [idbEstates, idbHistory, sbHistory, srvHistory] = await Promise.all([
             idbGetAll(STORE_ESTATE),
             idbGetAll(STORE_HISTORY),
             fetchSupabaseHistory(),
-            fetchServerPredictionHistory()
+            isClientPrivateStorage ? Promise.resolve([]) : fetchServerPredictionHistory()
         ]);
 
         const sbFolderSet = new Set((sbHistory || []).map(s => s.folderName || s.folder_name).filter(Boolean));
-        const activeStorageGroup = getActiveStorageGroup();
-        const isClientPrivateStorage = (activeStorageGroup && activeStorageGroup !== 'storage_all');
 
+        // Reset in-memory estate cache so switching users never retains another user's cached rasters
+        window.PREDICTION_CACHE_BY_ESTATE = {};
         idbEstates.forEach(rec => {
             if (rec && rec.shpKey) {
                 if (isClientPrivateStorage && (rec.storageGroup || rec.storage_group) !== activeStorageGroup) {
@@ -785,6 +908,9 @@
             const blkCount = existing.totalBlocks || item.totalBlocks || item.total_blocks || (blkSummary && blkSummary.blocks ? Object.keys(blkSummary.blocks).length : null);
             const sGroup = existing.storageGroup || existing.storage_group || item.storageGroup || item.storage_group || 'storage_all';
             const cCode = existing.companyCode || existing.company_code || item.companyCode || item.company_code || 'palmnex';
+            const cBy = existing.createdBy || existing.created_by || item.createdBy || item.created_by || '';
+            const uEmail = existing.userEmail || existing.user_email || item.userEmail || item.user_email || '';
+            const uId = existing.userId || existing.user_id || item.userId || item.user_id || '';
             byFolder.set(fn, Object.assign({}, item, existing, {
                 targetDate: tDate,
                 acquisitionDate: tDate,
@@ -794,32 +920,36 @@
                 blockSummary: blkSummary,
                 storageGroup: sGroup,
                 companyCode: cCode,
+                createdBy: cBy,
+                userEmail: uEmail,
+                userId: uId,
                 overlays: existing.overlays || item.overlays || null,
                 hasOverlays: Boolean(existing.overlays || item.overlays || existing.hasOverlays || item.hasOverlays)
             }));
         };
 
+        // Supabase is authoritative for ownership metadata, so merge it first
+        sbHistory.forEach(mergeItem);
         idbHistory.forEach(mergeItem);
         idbEstates.forEach(mergeItem);
         loadLocalHistoryMeta().forEach(mergeItem);
-        sbHistory.forEach(mergeItem);
         srvHistory.forEach(mergeItem);
 
         const allMerged = Array.from(byFolder.values()).sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
 
-        // Automatically backfill any runs from HuggingFace / local cache that are not yet in Supabase prediction_runs
-        allMerged.forEach(r => {
+        // Per-User Private Storage Isolation:
+        // Master Admin (storage_all) sees all runs; Client users (e.g. storage_benta1) only see their own private runs
+        const visibleRuns = isClientPrivateStorage
+            ? allMerged.filter(r => (r.storageGroup || r.storage_group) === activeStorageGroup)
+            : allMerged;
+
+        // Automatically backfill runs that belong to the active scope and are not yet in Supabase prediction_runs
+        visibleRuns.forEach(r => {
             const fn = r.folderName || r.folder_name;
             if (fn && !sbFolderSet.has(fn)) {
                 syncRunToSupabase(r);
             }
         });
-
-        // Per-User Private Storage Isolation:
-        // Master Admin (storage_all) sees all runs; Client users (e.g. storage_adminbenta1) only see their own private runs
-        const visibleRuns = isClientPrivateStorage
-            ? allMerged.filter(r => (r.storageGroup || r.storage_group) === activeStorageGroup)
-            : allMerged;
 
         window.PREDICTION_RUN_HISTORY = visibleRuns;
         if (!isClientPrivateStorage && allMerged.length > 0) {
@@ -958,23 +1088,28 @@
         }
     }
 
-    function renderHistoryModalList(runs, estateFilter, dateFilter) {
+    function renderHistoryModalList(runs, estateFilter, dateFilter, userFilter) {
         const bodyEl = document.getElementById('pred-history-list-body');
         if (!bodyEl) return;
 
+        const isAdmin = isPalmnexHistoryAdmin();
         const filtered = (runs || []).filter(r => {
             const fn = r.folderName || r.folder_name || '';
             const estateLabel = r.estateName || r.estate_name || fn;
             const dateStr = r.targetDate || r.target_date || '';
             if (estateFilter && estateLabel !== estateFilter) return false;
             if (dateFilter && dateStr !== dateFilter) return false;
+            if (isAdmin && userFilter) {
+                const owner = formatPalmnexRunOwner(r);
+                if (owner.ownerKey !== userFilter) return false;
+            }
             return true;
         });
 
         if (filtered.length === 0) {
             bodyEl.innerHTML = `
                 <div style="text-align:center; padding:36px 20px; color:#94a3b8; font-size:13.5px;">
-                    No prediction runs match the selected Estate / Date filter.
+                    No prediction runs match the selected filter.
                 </div>
             `;
             return;
@@ -990,6 +1125,15 @@
                 ? `<span style="padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:700; background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.4);">✓ 6 Colored Rasters Ready</span>`
                 : `<span style="padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(59,130,246,0.16); color:#93c5fd; border:1px solid rgba(59,130,246,0.35);">📊 Block Summary Saved</span>`;
 
+            let ownerBadgeHtml = '';
+            if (isAdmin) {
+                const owner = formatPalmnexRunOwner(r);
+                const badgeBg = owner.isAdminOwner ? 'rgba(168,85,247,0.18)' : 'rgba(56,189,248,0.18)';
+                const badgeColor = owner.isAdminOwner ? '#d8b4fe' : '#7dd3fc';
+                const badgeBorder = owner.isAdminOwner ? 'rgba(168,85,247,0.45)' : 'rgba(56,189,248,0.45)';
+                ownerBadgeHtml = `<span style="padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:700; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder};" title="Run belongs to ${owner.label}">👤 ${owner.label}</span>`;
+            }
+
             const safeFn = fn.replace(/'/g, "\\'");
             const safeKey = (shpKey || '').replace(/'/g, "\\'");
             const safeEst = (estateLabel || '').replace(/'/g, "\\'");
@@ -1001,6 +1145,7 @@
                     <div style="min-width:220px; flex:1;">
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                             <span style="font-size:13.5px; font-weight:700; color:#ffffff;">${estateLabel}</span>
+                            ${ownerBadgeHtml}
                             ${hasOverlayBadge}
                         </div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">
@@ -1083,9 +1228,14 @@
         const monthLabel = MONTH_SHORT_NAMES[(refMonth - 1 + 12) % 12] || 'Mar';
         const targetYears = [refYear - 2, refYear - 1, refYear];
 
-        const history = Array.isArray(window.PREDICTION_RUN_HISTORY) && window.PREDICTION_RUN_HISTORY.length > 0
+        const activeSg = getActiveStorageGroup();
+        const isClientPrivate = !isPalmnexHistoryAdmin();
+        const rawHistory = Array.isArray(window.PREDICTION_RUN_HISTORY) && window.PREDICTION_RUN_HISTORY.length > 0
             ? window.PREDICTION_RUN_HISTORY
             : loadLocalHistoryMeta();
+        const history = isClientPrivate
+            ? rawHistory.filter(item => item && (item.storageGroup || item.storage_group) === activeSg)
+            : rawHistory;
         const yearRecords = {};
 
         history.forEach(item => {
@@ -1668,10 +1818,15 @@
         const canonicalKey = resolveCanonicalShpKey(shpKey, estateName, folderName);
         const normKey = normalizeKey(canonicalKey);
 
-        // Merge memory history, localStorage history, and IndexedDB runs
-        const memRuns = Array.isArray(window.PREDICTION_RUN_HISTORY) && window.PREDICTION_RUN_HISTORY.length > 0
+        // Merge memory history, localStorage history, and IndexedDB runs (scoped to active user if non-admin)
+        const activeSg = getActiveStorageGroup();
+        const isClientPrivate = !isPalmnexHistoryAdmin();
+        const rawMemRuns = Array.isArray(window.PREDICTION_RUN_HISTORY) && window.PREDICTION_RUN_HISTORY.length > 0
             ? window.PREDICTION_RUN_HISTORY
             : loadLocalHistoryMeta();
+        const memRuns = isClientPrivate
+            ? rawMemRuns.filter(r => r && (r.storageGroup || r.storage_group) === activeSg)
+            : rawMemRuns;
         let idbRuns = [];
         try {
             idbRuns = await idbGetAllRuns();
@@ -1876,6 +2031,13 @@
                             <option value="">All Dates</option>
                         </select>
                     </div>
+                    ${isPalmnexHistoryAdmin() ? `
+                    <div style="flex:1; min-width:180px;">
+                        <label style="display:block; font-size:11px; color:#94a3b8; font-weight:600; margin-bottom:4px;">👤 Filter by User (Admin)</label>
+                        <select id="pred-modal-filter-user" style="width:100%; padding:7px 10px; border-radius:8px; background:#1e293b; color:#f8fafc; border:1px solid #334155; font-size:12.5px;">
+                            <option value="">All Users</option>
+                        </select>
+                    </div>` : ''}
                 </div>
 
                 <div id="pred-history-list-body" style="padding:16px 22px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px;">
@@ -1906,21 +2068,41 @@
 
         const estSelect = document.getElementById('pred-modal-filter-estate');
         const dateSelect = document.getElementById('pred-modal-filter-date');
+        const userSelect = document.getElementById('pred-modal-filter-user');
         const uniqueEstates = Array.from(new Set(runs.map(r => r.estateName || r.estate_name || r.folderName || '').filter(Boolean))).sort();
         const uniqueDates = Array.from(new Set(runs.map(r => r.targetDate || r.target_date || '').filter(Boolean))).sort().reverse();
+
+        const triggerModalFilter = () => renderHistoryModalList(
+            runs,
+            estSelect ? estSelect.value : '',
+            dateSelect ? dateSelect.value : '',
+            userSelect ? userSelect.value : ''
+        );
 
         if (estSelect) {
             estSelect.innerHTML = `<option value="">All Estates (${uniqueEstates.length})</option>` +
                 uniqueEstates.map(e => `<option value="${String(e).replace(/"/g, '&quot;')}">${e}</option>`).join('');
-            estSelect.onchange = () => renderHistoryModalList(runs, estSelect.value, dateSelect ? dateSelect.value : '');
+            estSelect.onchange = triggerModalFilter;
         }
         if (dateSelect) {
             dateSelect.innerHTML = `<option value="">All Dates (${uniqueDates.length})</option>` +
                 uniqueDates.map(d => `<option value="${String(d).replace(/"/g, '&quot;')}">${d}</option>`).join('');
-            dateSelect.onchange = () => renderHistoryModalList(runs, estSelect ? estSelect.value : '', dateSelect.value);
+            dateSelect.onchange = triggerModalFilter;
+        }
+        if (userSelect) {
+            const ownerMap = new Map();
+            runs.forEach(r => {
+                const o = formatPalmnexRunOwner(r);
+                const prev = ownerMap.get(o.ownerKey);
+                ownerMap.set(o.ownerKey, { label: o.label, count: (prev ? prev.count : 0) + 1 });
+            });
+            const sortedOwners = Array.from(ownerMap.entries()).sort((a, b) => a[1].label.localeCompare(b[1].label));
+            userSelect.innerHTML = `<option value="">All Users (${sortedOwners.length})</option>` +
+                sortedOwners.map(([key, info]) => `<option value="${String(key).replace(/"/g, '&quot;')}">${info.label} (${info.count})</option>`).join('');
+            userSelect.onchange = triggerModalFilter;
         }
 
-        renderHistoryModalList(runs, '', '');
+        renderHistoryModalList(runs, '', '', '');
     }
 
     function injectPredictionHistoryControls() {
