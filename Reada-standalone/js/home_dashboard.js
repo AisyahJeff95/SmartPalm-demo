@@ -47,6 +47,16 @@
             estateNamesList: 'Ladang Jengka 24, Ladang Jengka 25, Ladang Kota Gelanggi 5, Ladang PPPTAR'
         },
         {
+            id: 'achijaya',
+            filterGroup: 'achijaya',
+            ownerName: 'Achi Jaya Plantations Sdn Bhd',
+            dateAdded: '03 Dec 2026',
+            lastManaged: '03 Dec 2026',
+            regionLabel: 'Johor (Chaah & Labis)',
+            estateKeys: ['sungei_gerchang', 'johore_labis', 'claire'],
+            estateNamesList: 'Sungei Gerchang Estate, Johore Labis Estate, Claire Estate'
+        },
+        {
             id: 'mpob_spoc',
             filterGroup: 'mpob',
             ownerName: 'MPOB SPOC A7 & Smallholders',
@@ -242,6 +252,7 @@
         let matched = baseClusters.filter(c => {
             if (code.includes('benta') || compLower.includes('benta')) return c.id === 'benta_wawasan';
             if (code.includes('fgv') || compLower.includes('fgv')) return c.id === 'fgv';
+            if (code.includes('achijaya') || compLower.includes('achi jaya') || compLower.includes('achijaya')) return c.id === 'achijaya';
             if (code.includes('mpob') || compLower.includes('mpob')) return c.filterGroup === 'mpob';
             return c.id === code || c.filterGroup === code || c.ownerName.toLowerCase().includes(compLower);
         });
@@ -494,6 +505,8 @@
             window.selectOwnerCluster('benta_wawasan', true);
         } else if (region === 'Pahang' || region === 'fgv') {
             window.selectOwnerCluster('fgv', true);
+        } else if (region === 'Johor' || region === 'achijaya') {
+            window.selectOwnerCluster('achijaya', true);
         } else if (region === 'West' || region === 'mpob') {
             window.selectOwnerCluster('mpob_spoc', true);
         } else {
@@ -1011,6 +1024,8 @@
             window.selectOwnerCluster('benta_wawasan', true);
         } else if (filterGroup === 'fgv') {
             window.selectOwnerCluster('fgv', true);
+        } else if (filterGroup === 'achijaya') {
+            window.selectOwnerCluster('achijaya', true);
         } else if (filterGroup === 'mpob') {
             window.selectOwnerCluster('mpob_spoc', true);
         } else {
