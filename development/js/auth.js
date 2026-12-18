@@ -568,8 +568,13 @@ window.getClientOwnedEstatesSet = function (userOverride) {
         if (matched) ownedSet.add(matched);
     });
 
-    // 3. If client hasn't uploaded a different estate .shp, map <company><number>@palmnex.com.my to its assigned estate
-    //    e.g., benta1 -> agathis, benta2 -> belian, ..., fgv1 -> jengka24, ssb1 -> boundary_mpob
+    // 3. FGV company trial account (`fgv1`): grant access to all FGV estates only (all other companies remain hidden)
+    if (rawUsername === 'fgv1' || (companyCode === 'fgv' && rawUsername === 'fgv')) {
+        (COMPANY_ORDERED_ESTATES.fgv || []).forEach(k => ownedSet.add(k));
+    }
+
+    // 4. If client hasn't uploaded a different estate .shp, map <company><number>@palmnex.com.my to its assigned estate
+    //    e.g., benta1 -> agathis, benta2 -> belian, ..., fgv2 -> jengka25, ssb1 -> boundary_mpob
     if (ownedSet.size === 0) {
         const numMatch = rawUsername.match(/(\d+)$/);
         const acctNum = numMatch ? Math.max(1, parseInt(numMatch[1], 10)) : 1;

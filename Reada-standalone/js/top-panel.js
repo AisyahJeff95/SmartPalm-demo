@@ -33,9 +33,27 @@
     ];
 
     function getCatalog() {
-        return (window.SMARTPALM_ESTATE_CATALOG && window.SMARTPALM_ESTATE_CATALOG.length)
+        const base = (window.SMARTPALM_ESTATE_CATALOG && window.SMARTPALM_ESTATE_CATALOG.length)
             ? window.SMARTPALM_ESTATE_CATALOG
             : FALLBACK_ESTATES;
+        const isAdmin = typeof window.isPalmnexMasterAdmin === 'function' ? window.isPalmnexMasterAdmin() : true;
+        if (isAdmin) return base;
+
+        const compCode = (typeof window.getCurrentPalmnexCompanyCode === 'function'
+            ? window.getCurrentPalmnexCompanyCode()
+            : '').toLowerCase();
+        if (compCode.includes('fgv')) {
+            return [
+                { key: 'jengka24', name: 'Ladang Jengka 24', state: 'Pahang', blocksCount: 6 },
+                { key: 'jengka25', name: 'Ladang Jengka 25', state: 'Pahang', blocksCount: 5 },
+                { key: 'kota_gelanggi5', name: 'Ladang Kota Gelanggi 5', state: 'Pahang', blocksCount: 14 },
+                { key: 'ppptar', name: 'Ladang PPPTAR', state: 'Pahang', blocksCount: 42 }
+            ];
+        }
+        return base.filter(e => {
+            const hay = `${e.key || ''} ${e.name || ''}`.toLowerCase();
+            return compCode && hay.includes(compCode);
+        });
     }
 
     function formatTopPanelRunTime(tsStr, folderName, mtime) {
