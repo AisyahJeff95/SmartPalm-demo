@@ -2502,6 +2502,31 @@ function handleDroneImageUpload(event) {
     }
 }
 
+// Ensure dedicated panes for crisp pixelated nutrient rasters and proper layer hierarchy:
+// 1. Base Map (tilePane: 200)
+// 2. Drone Orthomosaic (dronePane: 300)
+// 3. Nutrient Heatmap Color Rasters (rasterPane: 350, pixelated/crisp-edges)
+// 4. Block Boundary Vectors & Labels (overlayPane: 400)
+function ensureMapPanes(map) {
+    if (!map) return;
+    if (!document.getElementById('smartpalm-raster-crisp-style')) {
+        const st = document.createElement('style');
+        st.id = 'smartpalm-raster-crisp-style';
+        st.textContent = '.leaflet-rasterPane-pane, .leaflet-rasterPane-pane img.leaflet-image-layer { image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: pixelated; }';
+        document.head.appendChild(st);
+    }
+    if (!map.getPane('dronePane')) {
+        const dp = map.createPane('dronePane');
+        dp.style.zIndex = 300;
+    }
+    if (!map.getPane('rasterPane')) {
+        const rp = map.createPane('rasterPane');
+        rp.style.zIndex = 350;
+        rp.style.imageRendering = 'pixelated';
+        rp.style.pointerEvents = 'none';
+    }
+}
+
 function updateDroneImageOverlay() {
     const showDroneChk = document.getElementById('comp-show-drone-chk'); 
     const isShowDrone = showDroneChk ? showDroneChk.checked : false;
@@ -2557,10 +2582,12 @@ function updateDroneImageOverlay() {
     }
 
     if (mapComp) {
+        ensureMapPanes(mapComp);
         compDroneLayer = L.imageOverlay(imgUrl, imgBounds, {
             opacity: 1.0,
             interactive: false,
-            zIndex: 250
+            pane: 'dronePane',
+            zIndex: 300
         }).addTo(mapComp);
         if (activeBoundary) {
             clipLayerToBoundary(compDroneLayer, compBoundaryLayer, mapComp);
@@ -2568,10 +2595,12 @@ function updateDroneImageOverlay() {
     }
 
     if (mapStd) {
+        ensureMapPanes(mapStd);
         stdDroneLayer = L.imageOverlay(imgUrl, imgBounds, {
             opacity: 1.0,
             interactive: false,
-            zIndex: 250
+            pane: 'dronePane',
+            zIndex: 300
         }).addTo(mapStd);
         if (activeBoundary) {
             clipLayerToBoundary(stdDroneLayer, stdBoundaryLayer, mapStd);
@@ -5664,7 +5693,8 @@ function createContinuousNutrientRaster(boundaryLayer, layerValue, map) {
     const dataUrl = canvas.toDataURL('image/png');
     
     // Pure Leaflet ImageOverlay anchored to geographic bounds (robust across zoom levels)
-    let overlay = L.imageOverlay(dataUrl, bounds, { opacity: 1.0, zIndex: 400 }).addTo(map);
+    ensureMapPanes(map);
+    let overlay = L.imageOverlay(dataUrl, bounds, { opacity: 1.0, pane: 'rasterPane', zIndex: 350 }).addTo(map);
     return overlay;
 }
 
@@ -5727,7 +5757,8 @@ function toggleNutrientLayerComp(layerValue) {
         let oData = window.DYNAMIC_PREDICTION_RASTERS[layerValue];
         let fixedBounds = (typeof fixSeaBoundsIfNeeded === 'function') ? fixSeaBoundsIfNeeded(oData.bounds, bLayer) : oData.bounds;
         oData.bounds = fixedBounds;
-        window.compRasterOverlay = L.imageOverlay(oData.dataUrl, fixedBounds, { opacity: 0.85, zIndex: 400 }).addTo(targetMap);
+        ensureMapPanes(targetMap);
+        window.compRasterOverlay = L.imageOverlay(oData.dataUrl, fixedBounds, { opacity: 0.85, pane: 'rasterPane', zIndex: 350 }).addTo(targetMap);
         if (typeof window.syncDynamicGridBoundsToActiveLayer === 'function') {
             window.syncDynamicGridBoundsToActiveLayer(bLayer);
         }
@@ -5774,7 +5805,8 @@ function toggleNutrientLayerStd(layerValue) {
         let oData = window.DYNAMIC_PREDICTION_RASTERS[layerValue];
         let fixedBounds = (typeof fixSeaBoundsIfNeeded === 'function') ? fixSeaBoundsIfNeeded(oData.bounds, bLayer) : oData.bounds;
         oData.bounds = fixedBounds;
-        window.stdRasterOverlay = L.imageOverlay(oData.dataUrl, fixedBounds, { opacity: 0.85, zIndex: 400 }).addTo(targetMap);
+        ensureMapPanes(targetMap);
+        window.stdRasterOverlay = L.imageOverlay(oData.dataUrl, fixedBounds, { opacity: 0.85, pane: 'rasterPane', zIndex: 350 }).addTo(targetMap);
         if (typeof window.syncDynamicGridBoundsToActiveLayer === 'function') {
             window.syncDynamicGridBoundsToActiveLayer(bLayer);
         }
