@@ -9400,6 +9400,82 @@ window.runRfrPredictionFlow = runRfrPredictionFlow;
                     </div>
                 </div>
                 <button class="modal-calc-btn" onclick="calculateEDSInland()">▶ Calculate</button>
+                <!-- Reference Tables (Table A1 & Table A2) -->
+                <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #d4d4d8; font-size: 10.5px; line-height: 1.35; color: #374151;">
+                    <div style="font-weight: 700; font-size: 10.5px; color: #1f2937; margin-bottom: 5px;">Reference — Table A1. Soil Survey Scores</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: #ffffff; margin-bottom: 5px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; color: #111827;">
+                                <th rowspan="2" style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; width: 22%;">Soil Characteristics</th>
+                                <th colspan="3" style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Limitation (Score)</th>
+                            </tr>
+                            <tr style="background: #f9fafb; color: #374151;">
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">None (0)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">Minor (1)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">Serious (2)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1. Slope</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">&lt; 6&deg;</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">6&ndash;12&deg;</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">&gt; 12&deg;</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">2. Consistency (moist topsoil)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Friable</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Firm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Compacted</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">3. Drainage</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Satisfactory</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Imperfect</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Poor</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">4. Root growth impedance</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">&lt;40% gravel in 0&ndash;50 cm and no pan between 0&ndash;100 cm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">40&ndash;75% gravel in 0&ndash;50 cm or pan between 50&ndash;100 cm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">&gt;75% gravel in 0&ndash;50 cm or pan between 0&ndash;50 cm</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9.5px; color: #4b5563; margin-bottom: 10px;">
+                        <strong>N.B.</strong> 1) The slope score is a measure of liability to run-off losses. It may be increased or decreased by 0.5 units depending on management standard of frond pile arrangement, contouring, etc., and reduced by up to 0.5 units if fertilizers are applied more frequently than twice per year. 2) Soil consistency and drainage classes are as defined by Leamy and Panton, 1966.
+                    </div>
+                    <div style="font-weight: 700; font-size: 10.5px; color: #1f2937; margin-bottom: 5px;">Reference — Table A2. Soil Analysis</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: #ffffff; margin-bottom: 5px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; color: #111827;">
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; width: 32%;">Soil Property</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left;">Method of Analysis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1. Organic matter %</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">Walkley-Black wet oxidation (corrected assuming 77% efficiency and % O.M. = 2 &times; %C)</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">2. Clay %, Silt % (Atterberg scale)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">Bouyoucos hydrometer (without destruction of organic matter)</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">3. Extractable Ca, Mg, K (m.e. 100g<sup>&minus;1</sup>)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1 g soil shaken with 50 ml 1M ammonium acetate for 2 hours</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">4. Extractable Al, H (m.e. 100g<sup>&minus;1</sup>)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">10 g soil shaken with 50 ml 1M potassium chloride for &frac12; hour</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9.5px; color: #4b5563;">
+                        <strong>N.B.</strong> 1) Total extractable bases (TEB) = exchangeable Ca + Mg + K. 2) Total extractable cations (TEC) = exchangeable Ca + Mg + K + Al + H. 3) For most analyses, soil samples are collected from 0&ndash;30 cm in areas where fertiliser is applied. 4) For extractable K and TEB, samples are collected from 0&ndash;30 cm in the avenues at least six months after the last fertilizer application.
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="modal-cancel-btn" onclick="closeEdsDialogs()">Cancel</button>
@@ -9440,6 +9516,82 @@ window.runRfrPredictionFlow = runRfrPredictionFlow;
                     </div>
                 </div>
                 <button class="modal-calc-btn" onclick="calculateEDSAlluvial()">▶ Calculate</button>
+                <!-- Reference Tables (Table A1 & Table A2) -->
+                <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #d4d4d8; font-size: 10.5px; line-height: 1.35; color: #374151;">
+                    <div style="font-weight: 700; font-size: 10.5px; color: #1f2937; margin-bottom: 5px;">Reference — Table A1. Soil Survey Scores</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: #ffffff; margin-bottom: 5px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; color: #111827;">
+                                <th rowspan="2" style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; width: 22%;">Soil Characteristics</th>
+                                <th colspan="3" style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Limitation (Score)</th>
+                            </tr>
+                            <tr style="background: #f9fafb; color: #374151;">
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">None (0)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">Minor (1)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">Serious (2)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1. Slope</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">&lt; 6&deg;</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">6&ndash;12&deg;</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">&gt; 12&deg;</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">2. Consistency (moist topsoil)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Friable</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Firm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Compacted</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">3. Drainage</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Satisfactory</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Imperfect</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Poor</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">4. Root growth impedance</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">&lt;40% gravel in 0&ndash;50 cm and no pan between 0&ndash;100 cm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">40&ndash;75% gravel in 0&ndash;50 cm or pan between 50&ndash;100 cm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">&gt;75% gravel in 0&ndash;50 cm or pan between 0&ndash;50 cm</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9.5px; color: #4b5563; margin-bottom: 10px;">
+                        <strong>N.B.</strong> 1) The slope score is a measure of liability to run-off losses. It may be increased or decreased by 0.5 units depending on management standard of frond pile arrangement, contouring, etc., and reduced by up to 0.5 units if fertilizers are applied more frequently than twice per year. 2) Soil consistency and drainage classes are as defined by Leamy and Panton, 1966.
+                    </div>
+                    <div style="font-weight: 700; font-size: 10.5px; color: #1f2937; margin-bottom: 5px;">Reference — Table A2. Soil Analysis</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: #ffffff; margin-bottom: 5px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; color: #111827;">
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; width: 32%;">Soil Property</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left;">Method of Analysis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1. Organic matter %</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">Walkley-Black wet oxidation (corrected assuming 77% efficiency and % O.M. = 2 &times; %C)</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">2. Clay %, Silt % (Atterberg scale)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">Bouyoucos hydrometer (without destruction of organic matter)</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">3. Extractable Ca, Mg, K (m.e. 100g<sup>&minus;1</sup>)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1 g soil shaken with 50 ml 1M ammonium acetate for 2 hours</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">4. Extractable Al, H (m.e. 100g<sup>&minus;1</sup>)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">10 g soil shaken with 50 ml 1M potassium chloride for &frac12; hour</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9.5px; color: #4b5563;">
+                        <strong>N.B.</strong> 1) Total extractable bases (TEB) = exchangeable Ca + Mg + K. 2) Total extractable cations (TEC) = exchangeable Ca + Mg + K + Al + H. 3) For most analyses, soil samples are collected from 0&ndash;30 cm in areas where fertiliser is applied. 4) For extractable K and TEB, samples are collected from 0&ndash;30 cm in the avenues at least six months after the last fertilizer application.
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="modal-cancel-btn" onclick="closeEdsDialogs()">Cancel</button>
