@@ -1,0 +1,22 @@
+total data:
+
+| Company | Samples |
+| --- | :---: |
+| SABAH SOFTWOODS BERHAD | 2,385 |
+| MPOB (Lahad Datu, 2016–2025 — newly added) | 360 |
+| FGV (PPPTAR) | 279 |
+| BWSB (Menggaris, Ramin, Merbau) | 250 |
+| Total | 3,274 |
+
+Hectares:
+
+| Company / Estate | Training Samples | Estate Area (ha) | Source Shapefile |
+| --- | :---: | :---: | --- |
+| SABAH SOFTWOODS BERHAD (10 estates) | 2,385 | 28,051.88 ha | ssb.shp |
+| BWSB — Ramin | 104 | 4,319.37 ha | ramin.shp |
+| BWSB — Menggaris | 109 | 3,755.41 ha | menggaris.shp |
+| BWSB — Merbau | 37 | 3,696.81 ha | merbau.shp |
+| FGV — PPPTAR | 279 | 1,624.47 ha | Ladang PPPTAR.shp |
+| MPOB — Lahad Datu (36 Trial Plots) | 360 | 7.43 ha (44.41 ha full estate) | MPOBLahadDatu_36TrialPlot.shp |
+| Total | 3,274 | 41,455.36 ha | (~41,492.34 ha w/ full LD estate) |
+
