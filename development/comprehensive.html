@@ -6981,19 +6981,21 @@ window.toggleNutrientLayerStd = toggleNutrientLayerStd;
         //  MPOB MEDS 1.1 MATHEMATICAL ENGINE IMPLEMENTATION (JS)
         // =========================================================================
         const rev_matrix = {
-            0: {0: 0, 1: 680, 2: 1040, 3: 1184, 4: 1184, 5: 1080, 6: 880, 7: 584, 8: 192},
-            1: {0: 1216, 1: 2136, 2: 2720, 3: 3056, 4: 3232, 5: 3288, 6: 3232, 7: 3064, 8: 2784},
-            2: {0: 1800, 1: 2920, 2: 3688, 3: 4200, 4: 4528, 5: 4712, 6: 4752, 7: 4648, 8: 4408},
-            3: {0: 2032, 1: 3320, 2: 4240, 3: 4896, 4: 5344, 5: 5648, 6: 5824, 7: 5880, 8: 5800},
-            4: {0: 2072, 1: 3504, 2: 4552, 3: 5320, 4: 5872, 5: 6264, 6: 6496, 7: 6576, 8: 6488},
-            5: {0: 2024, 1: 3568, 2: 4720, 3: 5576, 4: 6208, 5: 6680, 6: 6992, 7: 7152, 8: 7144},
-            6: {0: 1936, 1: 3568, 2: 4800, 3: 5728, 4: 6432, 5: 6960, 6: 7328, 7: 7544, 8: 7600},
-            7: {0: 1816, 1: 3520, 2: 4800, 3: 5784, 4: 6544, 5: 7112, 6: 7552, 7: 7872, 8: 8072},
-            8: {0: 1664, 1: 3424, 2: 4728, 3: 5752, 4: 6544, 5: 7144, 6: 7672, 7: 8144, 8: 8560}
+            0.0: {0.0: 0, 0.5: 376, 1.0: 680, 1.5: 888, 2.0: 1040, 2.5: 1136, 3.0: 1184, 3.5: 1200, 4.0: 1184, 4.5: 1144, 5.0: 1080},
+            0.5: {0.0: 672, 0.5: 1104, 1.0: 1472, 1.5: 1728, 2.0: 1936, 2.5: 2080, 3.0: 2184, 3.5: 2240, 4.0: 2264, 4.5: 2264, 5.0: 2240},
+            1.0: {0.0: 1216, 0.5: 1712, 1.0: 2136, 1.5: 2448, 2.0: 2720, 2.5: 2904, 3.0: 3056, 3.5: 3160, 4.0: 3232, 4.5: 3272, 5.0: 3288},
+            1.5: {0.0: 1552, 0.5: 2088, 1.0: 2568, 1.5: 2928, 2.0: 3240, 2.5: 3472, 3.0: 3664, 3.5: 3808, 4.0: 3912, 4.5: 3984, 5.0: 4032},
+            2.0: {0.0: 1800, 0.5: 2392, 1.0: 2920, 1.5: 3328, 2.0: 3688, 2.5: 3960, 3.0: 4200, 3.5: 4376, 4.0: 4528, 4.5: 4632, 5.0: 4712},
+            2.5: {0.0: 1944, 0.5: 2576, 1.0: 3144, 1.5: 3592, 2.0: 3992, 2.5: 4296, 3.0: 4568, 3.5: 4776, 4.0: 4952, 4.5: 5088, 5.0: 5200},
+            3.0: {0.0: 2032, 0.5: 2704, 1.0: 3320, 1.5: 3808, 2.0: 4240, 2.5: 4584, 3.0: 4896, 3.5: 5136, 4.0: 5344, 4.5: 5504, 5.0: 5648},
+            3.5: {0.0: 2064, 0.5: 2776, 1.0: 3424, 1.5: 3944, 2.0: 4408, 2.5: 4784, 3.0: 5120, 3.5: 5384, 4.0: 5624, 4.5: 5808, 5.0: 5968},
+            4.0: {0.0: 2072, 0.5: 2816, 1.0: 3504, 1.5: 4048, 2.0: 4552, 2.5: 4952, 3.0: 5320, 3.5: 5608, 4.0: 5872, 4.5: 6080, 5.0: 6264},
+            4.5: {0.0: 2056, 0.5: 2832, 1.0: 3544, 1.5: 4120, 2.0: 4640, 2.5: 5064, 3.0: 5456, 3.5: 5768, 4.0: 6048, 4.5: 6272, 5.0: 6480},
+            5.0: {0.0: 2024, 0.5: 2824, 1.0: 3568, 1.5: 4168, 2.0: 4720, 2.5: 5160, 3.0: 5576, 3.5: 5904, 4.0: 6208, 4.5: 6456, 5.0: 6680}
         };
 
-        const n_rates = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-        const k_rates = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        const n_rates = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
+        const k_rates = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
 
         let activeOutputData = {
             yield: {},
@@ -9396,6 +9398,82 @@ window.runRfrPredictionFlow = runRfrPredictionFlow;
                     </div>
                 </div>
                 <button class="modal-calc-btn" onclick="calculateEDSInland()">▶ Calculate</button>
+                <!-- Reference Tables (Table A1 & Table A2) -->
+                <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #d4d4d8; font-size: 10.5px; line-height: 1.35; color: #374151;">
+                    <div style="font-weight: 700; font-size: 10.5px; color: #1f2937; margin-bottom: 5px;">Reference — Table A1. Soil Survey Scores</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: #ffffff; margin-bottom: 5px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; color: #111827;">
+                                <th rowspan="2" style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; width: 22%;">Soil Characteristics</th>
+                                <th colspan="3" style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Limitation (Score)</th>
+                            </tr>
+                            <tr style="background: #f9fafb; color: #374151;">
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">None (0)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">Minor (1)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">Serious (2)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1. Slope</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">&lt; 6&deg;</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">6&ndash;12&deg;</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">&gt; 12&deg;</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">2. Consistency (moist topsoil)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Friable</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Firm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Compacted</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">3. Drainage</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Satisfactory</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Imperfect</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Poor</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">4. Root growth impedance</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">&lt;40% gravel in 0&ndash;50 cm and no pan between 0&ndash;100 cm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">40&ndash;75% gravel in 0&ndash;50 cm or pan between 50&ndash;100 cm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">&gt;75% gravel in 0&ndash;50 cm or pan between 0&ndash;50 cm</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9.5px; color: #4b5563; margin-bottom: 10px;">
+                        <strong>N.B.</strong> 1) The slope score is a measure of liability to run-off losses. It may be increased or decreased by 0.5 units depending on management standard of frond pile arrangement, contouring, etc., and reduced by up to 0.5 units if fertilizers are applied more frequently than twice per year. 2) Soil consistency and drainage classes are as defined by Leamy and Panton, 1966.
+                    </div>
+                    <div style="font-weight: 700; font-size: 10.5px; color: #1f2937; margin-bottom: 5px;">Reference — Table A2. Soil Analysis</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: #ffffff; margin-bottom: 5px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; color: #111827;">
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; width: 32%;">Soil Property</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left;">Method of Analysis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1. Organic matter %</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">Walkley-Black wet oxidation (corrected assuming 77% efficiency and % O.M. = 2 &times; %C)</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">2. Clay %, Silt % (Atterberg scale)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">Bouyoucos hydrometer (without destruction of organic matter)</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">3. Extractable Ca, Mg, K (m.e. 100g<sup>&minus;1</sup>)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1 g soil shaken with 50 ml 1M ammonium acetate for 2 hours</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">4. Extractable Al, H (m.e. 100g<sup>&minus;1</sup>)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">10 g soil shaken with 50 ml 1M potassium chloride for &frac12; hour</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9.5px; color: #4b5563;">
+                        <strong>N.B.</strong> 1) Total extractable bases (TEB) = exchangeable Ca + Mg + K. 2) Total extractable cations (TEC) = exchangeable Ca + Mg + K + Al + H. 3) For most analyses, soil samples are collected from 0&ndash;30 cm in areas where fertiliser is applied. 4) For extractable K and TEB, samples are collected from 0&ndash;30 cm in the avenues at least six months after the last fertilizer application.
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="modal-cancel-btn" onclick="closeEdsDialogs()">Cancel</button>
@@ -9436,6 +9514,82 @@ window.runRfrPredictionFlow = runRfrPredictionFlow;
                     </div>
                 </div>
                 <button class="modal-calc-btn" onclick="calculateEDSAlluvial()">▶ Calculate</button>
+                <!-- Reference Tables (Table A1 & Table A2) -->
+                <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #d4d4d8; font-size: 10.5px; line-height: 1.35; color: #374151;">
+                    <div style="font-weight: 700; font-size: 10.5px; color: #1f2937; margin-bottom: 5px;">Reference — Table A1. Soil Survey Scores</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: #ffffff; margin-bottom: 5px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; color: #111827;">
+                                <th rowspan="2" style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; width: 22%;">Soil Characteristics</th>
+                                <th colspan="3" style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Limitation (Score)</th>
+                            </tr>
+                            <tr style="background: #f9fafb; color: #374151;">
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">None (0)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">Minor (1)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center; width: 26%;">Serious (2)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1. Slope</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">&lt; 6&deg;</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">6&ndash;12&deg;</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">&gt; 12&deg;</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">2. Consistency (moist topsoil)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Friable</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Firm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Compacted</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">3. Drainage</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Satisfactory</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Imperfect</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: center;">Poor</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">4. Root growth impedance</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">&lt;40% gravel in 0&ndash;50 cm and no pan between 0&ndash;100 cm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">40&ndash;75% gravel in 0&ndash;50 cm or pan between 50&ndash;100 cm</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">&gt;75% gravel in 0&ndash;50 cm or pan between 0&ndash;50 cm</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9.5px; color: #4b5563; margin-bottom: 10px;">
+                        <strong>N.B.</strong> 1) The slope score is a measure of liability to run-off losses. It may be increased or decreased by 0.5 units depending on management standard of frond pile arrangement, contouring, etc., and reduced by up to 0.5 units if fertilizers are applied more frequently than twice per year. 2) Soil consistency and drainage classes are as defined by Leamy and Panton, 1966.
+                    </div>
+                    <div style="font-weight: 700; font-size: 10.5px; color: #1f2937; margin-bottom: 5px;">Reference — Table A2. Soil Analysis</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: #ffffff; margin-bottom: 5px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; color: #111827;">
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; width: 32%;">Soil Property</th>
+                                <th style="border: 1px solid #d1d5db; padding: 3px 5px; text-align: left;">Method of Analysis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1. Organic matter %</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">Walkley-Black wet oxidation (corrected assuming 77% efficiency and % O.M. = 2 &times; %C)</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">2. Clay %, Silt % (Atterberg scale)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">Bouyoucos hydrometer (without destruction of organic matter)</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">3. Extractable Ca, Mg, K (m.e. 100g<sup>&minus;1</sup>)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">1 g soil shaken with 50 ml 1M ammonium acetate for 2 hours</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">4. Extractable Al, H (m.e. 100g<sup>&minus;1</sup>)</td>
+                                <td style="border: 1px solid #d1d5db; padding: 3px 5px;">10 g soil shaken with 50 ml 1M potassium chloride for &frac12; hour</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9.5px; color: #4b5563;">
+                        <strong>N.B.</strong> 1) Total extractable bases (TEB) = exchangeable Ca + Mg + K. 2) Total extractable cations (TEC) = exchangeable Ca + Mg + K + Al + H. 3) For most analyses, soil samples are collected from 0&ndash;30 cm in areas where fertiliser is applied. 4) For extractable K and TEB, samples are collected from 0&ndash;30 cm in the avenues at least six months after the last fertilizer application.
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="modal-cancel-btn" onclick="closeEdsDialogs()">Cancel</button>
