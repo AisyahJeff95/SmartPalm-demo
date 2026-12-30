@@ -200,12 +200,24 @@ function ensureAuthModalEnhancements() {
                         </div>
                     </div>
 
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; font-size: 13.5px; color: #94a3b8;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 13.5px; color: #94a3b8;">
                         <label style="display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none;">
-                            <input type="checkbox" checked style="accent-color: #10b981; width: 16px; height: 16px; cursor: pointer;" />
+                            <input type="checkbox" id="signin-remember" checked onchange="handleRememberSessionToggle()" style="accent-color: #10b981; width: 16px; height: 16px; cursor: pointer;" />
                             <span>Remember login session</span>
                         </label>
                         <span style="font-size: 12.5px; color: #64748b; font-weight: 500;">V2.0 2026</span>
+                    </div>
+
+                    <div id="signin-privacy-row" style="margin-bottom: 22px; padding: 11px 13px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255,255,255,0.10); border-radius: 10px; display: flex; align-items: flex-start; gap: 10px; font-size: 12.8px; line-height: 1.45; color: #cbd5e1;">
+                        <input type="checkbox" id="signin-privacy-agree" onclick="handlePrivacyCheckboxClick(event)" style="accent-color: #10b981; width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; cursor: pointer;" />
+                        <div style="flex: 1;">
+                            <label for="signin-privacy-agree" style="cursor: pointer; user-select: none;">
+                                I have read and agree to the
+                            </label>
+                            <button type="button" onclick="openPrivacyNoticeModal(false)" style="background: none; border: none; padding: 0; color: #34d399; font-weight: 600; font-size: 12.8px; text-decoration: underline; cursor: pointer; font-family: inherit;">Privacy Notice</button>
+                            <span style="color: #94a3b8;"> (EN / BM).</span>
+                            <span id="signin-privacy-badge" style="display: none; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);"></span>
+                        </div>
                     </div>
 
                     <button type="submit" id="btn-auth-signin" style="width: 100%; height: 48px; font-size: 15px; font-weight: 600; color: #ffffff; background: #10b981; border: 1px solid #059669; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: none; transition: background 0.15s ease;">
@@ -234,17 +246,228 @@ function ensureAuthModalEnhancements() {
         authDiv = document.createElement('div');
         authDiv.id = 'auth-modal';
         authDiv.className = 'modal-overlay';
-        authDiv.setAttribute('data-portal-v6', 'true');
+        authDiv.setAttribute('data-portal-v7', 'true');
         authDiv.style.cssText = 'display: none; flex-direction: row; align-items: stretch; justify-content: flex-start; z-index: 9999999; position: fixed; inset: 0; background: #0c1017; padding: 0;';
         authDiv.innerHTML = portalInnerMarkup;
         document.body.appendChild(authDiv);
-    } else if (!authDiv.hasAttribute('data-portal-v6')) {
+    } else if (!authDiv.hasAttribute('data-portal-v7')) {
         const wasOpen = authDiv.style.display === 'flex';
-        authDiv.setAttribute('data-portal-v6', 'true');
+        authDiv.setAttribute('data-portal-v7', 'true');
         authDiv.style.cssText = `display: ${wasOpen ? 'flex' : 'none'}; flex-direction: row; align-items: stretch; justify-content: flex-start; z-index: 9999999; position: fixed; inset: 0; background: #0c1017; padding: 0;`;
         authDiv.innerHTML = portalInnerMarkup;
     }
 }
+
+
+// ============================================================================
+// MPOB-PALMNEX PRIVACY NOTICE POPUP & CONSENT CONTROLLER (PDPA 2010 — EN / BM)
+// ============================================================================
+const PALMNEX_PRIVACY_STORAGE_KEY = 'palmnex_privacy_notice_agreed_v2026_12';
+let palmnexPrivacyAgreedThisVisit = false;
+let palmnexPrivacyPendingSubmit = false;
+let palmnexPrivacyActiveLang = 'en';
+
+const PALMNEX_PRIVACY_NOTICE_DATA = {"en": "<div style=\"font-size:11px;font-weight:700;letter-spacing:1.2px;color:#34d399;margin-bottom:2px;\">MPOB-PALMNEX</div><h4 style=\"margin:0 0 6px 0;font-size:16px;font-weight:700;color:#ffffff;\">PERSONAL DATA PROTECTION NOTICE</h4><div style=\"font-size:11.5px;color:#94a3b8;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);\">Effective Date: 01.12.2026  &nbsp;|&nbsp;  Last Updated: 01.12.2026</div><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">1. INTRODUCTION</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX SDN. BHD. (“PALMNEX”, “we”, “us” or “our”) is committed to protecting the privacy and personal data of individuals who access or use the MPOB-Palmnex platform (“Platform”).</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">This Personal Data Protection Notice (“Notice”) describes how PALMNEX collects, uses, processes, discloses and retains personal data in connection with the Platform, in accordance with the Personal Data Protection Act 2010 [Act 709] of Malaysia, including its amendments and applicable regulations.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">By accessing or using the Platform, you acknowledge that you have been informed of the personal data processing practices described in this Notice.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">2. DATA CONTROLLER</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX SDN. BHD. is responsible for the processing of personal data in connection with the Platform.</p><table style=\"width:100%;border-collapse:collapse;margin:6px 0 12px 0;font-size:12px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;\"><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Company Name</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">PALMNEX SDN. BHD.</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Company Registration No.</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">202501052103 (1653510-X)</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Registered/Business Address</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">20th Floor, Menara Hap Seng 3,  Jalan P. Ramlee,  50250 Kuala Lumpur, Malaysia.</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Email</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">palmnex@outlook.com</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Telephone</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">+603 3344 7279</td></tr></table><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">3. PERSONAL DATA COLLECTED</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Depending on your use of the Platform, PALMNEX may collect and process the following categories of personal data:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Identification and contact information, including your name and email address.</li><li style=\"margin-bottom:4px;\">Account information, including your username and authentication-related information.</li><li style=\"margin-bottom:4px;\">Plantation-related information, including plantation details, geographical coordinates, boundaries, polygons and files submitted for analysis, including Shapefile data.</li><li style=\"margin-bottom:4px;\">Nutrient analysis information and associated analysis results.</li><li style=\"margin-bottom:4px;\">Technical information, including your IP address, device information and information relating to your use of the Platform.</li><li style=\"margin-bottom:4px;\">Cookies and similar website data, where applicable.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX collects and processes information reasonably necessary for account administration, Platform functionality and the provision of its services.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">4. SOURCES OF PERSONAL DATA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Personal data may be obtained:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Directly from you when you register for, access or use the Platform.</li><li style=\"margin-bottom:4px;\">From files, plantation boundaries, geographical information or other data submitted by you for analysis.</li><li style=\"margin-bottom:4px;\">Automatically through your access to and use of the Platform.</li><li style=\"margin-bottom:4px;\">From other sources where such collection is permitted by applicable law and is relevant to the services provided.</li></ul><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">5. PURPOSES OF PROCESSING</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Your personal data may be collected and processed for the following purposes:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">To register, authenticate and administer your user account.</li><li style=\"margin-bottom:4px;\">To provide access to the Platform and its associated functions.</li><li style=\"margin-bottom:4px;\">To receive and process plantation-related information submitted for nutrient analysis.</li><li style=\"margin-bottom:4px;\">To conduct nutrient analysis and generate associated analytical results.</li><li style=\"margin-bottom:4px;\">To retain and retrieve relevant analysis results to facilitate access to previous analyses and subsequent analysis requests.</li><li style=\"margin-bottom:4px;\">To maintain the functionality, reliability and security of the Platform.</li><li style=\"margin-bottom:4px;\">To respond to enquiries, requests and technical issues.</li><li style=\"margin-bottom:4px;\">To comply with applicable legal and regulatory obligations.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX does not use users’ personal data or submitted plantation data for marketing purposes.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">6. PLANTATION DATA AND ANALYTICAL PROCESSING</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Users may submit plantation boundaries, geographical areas or associated files, including Shapefile data, for the purpose of conducting nutrient analysis through the Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Such information is processed for the requested analysis and functions directly related to the provision of the Platform’s services.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Relevant plantation information and analytical results may be retained within the Platform to facilitate access to previous results and subsequent analysis requests.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Individual users’ plantation information and analysis results are not made available to other ordinary Platform users.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX does not use submitted plantation boundaries or associated analytical information for marketing purposes or unrelated activities.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">The Platform may employ automated or machine-learning-assisted processing to facilitate analytical functions. Any analytical results generated are provided for informational and analytical purposes and do not constitute a guarantee of agricultural outcomes, crop performance or financial returns.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">7. COOKIES AND SIMILAR TECHNOLOGIES</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">The Platform may use cookies and similar technologies to support website functionality, account sessions, user preferences and the operation of the Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">You may manage cookies and related website data through your browser settings. Please note that disabling certain cookies or related technologies may affect the availability or functionality of certain Platform features.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX does not use cookies or similar technologies for marketing purposes.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">8. DISCLOSURE OF PERSONAL DATA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX does not sell your personal data.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Where necessary for the purposes described in this Notice, personal data may be disclosed to or processed by:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Technology, hosting and Platform service providers.</li><li style=\"margin-bottom:4px;\">Data processing and analytical service providers.</li><li style=\"margin-bottom:4px;\">Service providers involved in the operation, maintenance and support of the Platform.</li><li style=\"margin-bottom:4px;\">Professional advisers and relevant service partners, where reasonably necessary.</li><li style=\"margin-bottom:4px;\">Government authorities, regulators or law enforcement agencies where disclosure is required or permitted by applicable law.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Any such disclosure or processing shall be undertaken for purposes connected with the provision, operation and support of the Platform, the fulfilment of user requests or compliance with applicable legal obligations.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">9. TRANSFER AND PROCESSING OUTSIDE MALAYSIA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Certain service providers supporting the Platform may operate or process information outside Malaysia.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Where personal data is transferred outside Malaysia, PALMNEX shall take appropriate measures to ensure that such transfers are undertaken in accordance with applicable Malaysian personal data protection laws and requirements.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">10. PERSONAL DATA SECURITY</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX takes reasonable technical and organisational measures to safeguard personal data against unauthorised access, disclosure, alteration, misuse, loss or destruction.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">You are responsible for maintaining the confidentiality of your account credentials and should promptly notify PALMNEX if you become aware of or suspect any unauthorised access to or use of your account.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Notwithstanding the measures implemented, no method of electronic transmission or storage can be guaranteed to be completely secure.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">11. RETENTION OF PERSONAL DATA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX retains personal data for as long as reasonably necessary to fulfil the purposes for which it was collected, provide the Platform’s services and comply with applicable legal and regulatory obligations.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Accounts that remain inactive for twelve (12) consecutive months may be scheduled for deletion.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">For the purposes of this Notice, account activity includes logging into or otherwise using the Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Where an account is scheduled for deletion due to inactivity:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">A notification will ordinarily be issued thirty (30) days before the scheduled deletion date.</li><li style=\"margin-bottom:4px;\">A further reminder will ordinarily be issued seven (7) days before the scheduled deletion date.</li><li style=\"margin-bottom:4px;\">Where the user resumes activity before the scheduled deletion, the applicable inactivity period shall reset.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Upon expiry of the applicable period, the account and associated personal data may be deleted, subject to applicable legal obligations and any necessary retention arising from legitimate operational, technical or backup requirements.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">12. YOUR RIGHTS</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Subject to applicable law, you may exercise your rights in relation to your personal data, including the right to:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Request access to personal data held about you.</li><li style=\"margin-bottom:4px;\">Request the correction of inaccurate, incomplete or outdated personal data.</li><li style=\"margin-bottom:4px;\">Withdraw your consent where the relevant processing is based on consent.</li><li style=\"margin-bottom:4px;\">Request account closure or deletion of personal data, subject to applicable legal and retention requirements.</li><li style=\"margin-bottom:4px;\">Request the cessation or restriction of processing in circumstances provided for under applicable law.</li><li style=\"margin-bottom:4px;\">Exercise any other rights available to you under applicable Malaysian personal data protection legislation.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Requests concerning your personal data may be submitted to PALMNEX using the contact details set out in Section 15.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX may require reasonable verification of your identity before processing such requests.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">13. REQUIRED INFORMATION AND CONSEQUENCES OF NON-PROVISION</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">You are required to provide certain information necessary for account registration and the provision of nutrient analysis services.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Failure to provide information required for these purposes may result in PALMNEX being unable to provide certain functions or services of the Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Where the provision of information is optional, your decision not to provide such information may affect the availability or functionality of certain features.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">14. AGE REQUIREMENT</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">The Platform is intended for individuals aged eighteen (18) years and above.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">By registering for or using the Platform, you represent that you are at least eighteen (18) years of age.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX does not knowingly solicit personal data from individuals below the age of eighteen (18) through the Platform.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">15. ENQUIRIES, REQUESTS AND COMPLAINTS</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">If you have any enquiries, requests, concerns or complaints relating to this Notice or the processing of your personal data, please contact:</p><table style=\"width:100%;border-collapse:collapse;margin:6px 0 12px 0;font-size:12px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;\"><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">PALMNEX SDN. BHD.</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\"></td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Email</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">palmnex@outlook.com</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Telephone</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">+603 3344 7279</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Address</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">20th Floor, Menara Hap Seng 3,  Jalan P. Ramlee,  50250 Kuala Lumpur, Malaysia.</td></tr></table><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">You may also refer a complaint to the relevant Malaysian personal data protection authority, where appropriate.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">16. AMENDMENTS TO THIS NOTICE</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX reserves the right to amend or update this Notice from time to time to reflect changes in its processing practices, the Platform or applicable legal and regulatory requirements.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Any revised Notice shall be made available through the Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">You are encouraged to review this Notice periodically to remain informed of how your personal data is processed.</p>", "bm": "<div style=\"font-size:11px;font-weight:700;letter-spacing:1.2px;color:#34d399;margin-bottom:2px;\">MPOB-PALMNEX</div><h4 style=\"margin:0 0 6px 0;font-size:16px;font-weight:700;color:#ffffff;\">NOTIS PERLINDUNGAN DATA PERIBADI</h4><div style=\"font-size:11.5px;color:#94a3b8;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);\">Tarikh Berkuat Kuasa: 01.12.2026  &nbsp;|&nbsp;  Tarikh Kemaskini Terakhir: 01.12.2026</div><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">1. PENGENALAN</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX SDN. BHD. (“PALMNEX”, “kami” atau “pihak kami”) komited untuk menghormati privasi dan melindungi data peribadi individu yang mengakses atau menggunakan platform MPOB-Palmnex (“Platform”).</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Notis Perlindungan Data Peribadi ini (“Notis”) menerangkan bagaimana PALMNEX mengumpul, menggunakan, memproses, mendedahkan dan menyimpan data peribadi berkaitan penggunaan Platform, selaras dengan Akta Perlindungan Data Peribadi 2010 [Akta 709] Malaysia, termasuk pindaan dan peraturan yang berkuat kuasa.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Dengan mengakses atau menggunakan Platform, anda mengakui bahawa anda telah dimaklumkan mengenai amalan pemprosesan data peribadi yang dinyatakan dalam Notis ini.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">2. PENGAWAL DATA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX SDN. BHD. bertanggungjawab terhadap pemprosesan data peribadi berkaitan Platform.</p><table style=\"width:100%;border-collapse:collapse;margin:6px 0 12px 0;font-size:12px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;\"><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Nama Syarikat</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">PALMNEX SDN. BHD.</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">No. Pendaftaran Syarikat</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">202501052103 (1653510-X)</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Alamat</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">20th Floor, Menara Hap Seng 3,  Jalan P. Ramlee,  50250 Kuala Lumpur, Malaysia.</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">E-mel</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">palmnex@outlook.com</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Telefon</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">+603 3344 7279</td></tr></table><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">3. DATA PERIBADI YANG DIKUMPULKAN</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Bergantung pada penggunaan Platform oleh anda, PALMNEX mungkin mengumpul dan memproses kategori data peribadi berikut:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Maklumat pengenalan dan hubungan, termasuk nama dan alamat e-mel.</li><li style=\"margin-bottom:4px;\">Maklumat akaun, termasuk nama pengguna dan maklumat berkaitan pengesahan akaun.</li><li style=\"margin-bottom:4px;\">Maklumat kata laluan dan pengesahan yang disimpan dalam bentuk terlindung.</li><li style=\"margin-bottom:4px;\">Maklumat berkaitan ladang, termasuk butiran ladang, koordinat geografi, sempadan, poligon dan fail yang dikemukakan untuk analisis, termasuk data Shapefile.</li><li style=\"margin-bottom:4px;\">Maklumat dan keputusan analisis nutrien.</li><li style=\"margin-bottom:4px;\">Maklumat teknikal, termasuk alamat IP, maklumat peranti dan maklumat berkaitan penggunaan Platform.</li><li style=\"margin-bottom:4px;\">Cookies dan data laman web yang serupa, jika berkenaan.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX mengumpul dan memproses maklumat yang munasabah diperlukan bagi tujuan pengurusan akaun, fungsi Platform dan penyediaan perkhidmatan berkaitan.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">4. SUMBER DATA PERIBADI</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Data peribadi mungkin diperoleh:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Secara langsung daripada anda semasa pendaftaran, akses atau penggunaan Platform.</li><li style=\"margin-bottom:4px;\">Daripada fail, sempadan ladang, maklumat geografi atau data lain yang dikemukakan oleh anda untuk analisis.</li><li style=\"margin-bottom:4px;\">Secara automatik melalui akses dan penggunaan Platform.</li><li style=\"margin-bottom:4px;\">Daripada sumber lain apabila pengumpulan tersebut dibenarkan oleh undang-undang dan berkaitan dengan perkhidmatan yang disediakan.</li></ul><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">5. TUJUAN PEMPROSESAN</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Data peribadi anda mungkin dikumpul dan diproses bagi tujuan berikut:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Mendaftarkan, mengesahkan dan mengurus akaun pengguna.</li><li style=\"margin-bottom:4px;\">Menyediakan akses kepada Platform dan fungsi berkaitannya.</li><li style=\"margin-bottom:4px;\">Menerima dan memproses maklumat ladang yang dikemukakan untuk analisis nutrien.</li><li style=\"margin-bottom:4px;\">Menjalankan analisis nutrien dan menghasilkan keputusan berkaitan.</li><li style=\"margin-bottom:4px;\">Menyimpan dan mendapatkan semula keputusan analisis bagi memudahkan akses kepada analisis terdahulu dan permintaan analisis seterusnya.</li><li style=\"margin-bottom:4px;\">Memastikan fungsi, kebolehpercayaan dan keselamatan Platform.</li><li style=\"margin-bottom:4px;\">Menjawab pertanyaan, permintaan dan isu teknikal.</li><li style=\"margin-bottom:4px;\">Mematuhi kewajipan undang-undang dan peraturan yang berkuat kuasa.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX tidak menggunakan data peribadi atau data ladang yang dikemukakan oleh pengguna untuk tujuan pemasaran.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">6. DATA LADANG DAN PEMPROSESAN ANALISIS</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Pengguna boleh mengemukakan sempadan ladang, kawasan geografi atau fail berkaitan, termasuk data Shapefile, bagi tujuan menjalankan analisis nutrien melalui Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Maklumat tersebut diproses khusus untuk menjalankan analisis yang diminta dan fungsi yang berkaitan secara langsung dengan penyediaan perkhidmatan Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Maklumat ladang dan keputusan analisis yang berkaitan mungkin disimpan dalam Platform bagi memudahkan akses kepada keputusan terdahulu serta permintaan analisis seterusnya.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Maklumat ladang dan keputusan analisis individu pengguna tidak disediakan kepada pengguna biasa Platform yang lain.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX tidak menggunakan sempadan ladang atau maklumat analisis yang dikemukakan bagi tujuan pemasaran atau aktiviti lain yang tidak berkaitan.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Platform mungkin menggunakan pemprosesan automatik atau berbantukan pembelajaran mesin bagi menyokong fungsi analisis. Keputusan yang dihasilkan adalah untuk tujuan maklumat dan analisis serta tidak menjamin hasil pertanian, prestasi tanaman atau pulangan kewangan.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">7. COOKIES DAN TEKNOLOGI SERUPA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Platform mungkin menggunakan cookies dan teknologi serupa untuk menyokong fungsi laman web, sesi akaun, pilihan pengguna dan operasi Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Anda boleh mengurus cookies dan data laman web berkaitan melalui tetapan pelayar internet anda. Walau bagaimanapun, penyahaktifan cookies atau teknologi tertentu mungkin menjejaskan ketersediaan atau fungsi sesetengah ciri Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX tidak menggunakan cookies atau teknologi serupa untuk tujuan pemasaran.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">8. PENDEDAHAN DATA PERIBADI</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX tidak menjual data peribadi anda.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Apabila diperlukan bagi tujuan yang dinyatakan dalam Notis ini, data peribadi mungkin didedahkan kepada atau diproses oleh:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Penyedia teknologi, pengehosan dan perkhidmatan Platform.</li><li style=\"margin-bottom:4px;\">Penyedia perkhidmatan pemprosesan data dan analisis.</li><li style=\"margin-bottom:4px;\">Penyedia perkhidmatan yang terlibat dalam operasi, penyelenggaraan dan sokongan Platform.</li><li style=\"margin-bottom:4px;\">Penasihat profesional dan rakan perkhidmatan berkaitan, apabila diperlukan secara munasabah.</li><li style=\"margin-bottom:4px;\">Pihak berkuasa kerajaan, pengawal selia atau agensi penguatkuasaan undang-undang apabila pendedahan diwajibkan atau dibenarkan oleh undang-undang.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Pendedahan atau pemprosesan tersebut dilaksanakan bagi tujuan yang berkaitan dengan penyediaan, operasi dan sokongan Platform, pemenuhan permintaan pengguna atau pematuhan kewajipan undang-undang yang berkuat kuasa.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">9. PEMINDAHAN DAN PEMPROSESAN DATA DI LUAR MALAYSIA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Sesetengah penyedia perkhidmatan yang menyokong Platform mungkin beroperasi atau memproses maklumat di luar Malaysia.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Sekiranya data peribadi dipindahkan ke luar Malaysia, PALMNEX akan mengambil langkah yang sewajarnya bagi memastikan pemindahan tersebut dilaksanakan selaras dengan undang-undang dan keperluan perlindungan data peribadi Malaysia yang berkuat kuasa.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">10. KESELAMATAN DATA PERIBADI</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX mengambil langkah teknikal dan organisasi yang munasabah untuk melindungi data peribadi daripada akses, pendedahan, pengubahan, penyalahgunaan, kehilangan atau pemusnahan tanpa kebenaran.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Anda bertanggungjawab menjaga kerahsiaan maklumat akaun anda dan hendaklah memaklumkan kepada PALMNEX dengan segera sekiranya mengetahui atau mengesyaki sebarang akses atau penggunaan akaun tanpa kebenaran.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Walaupun langkah perlindungan yang munasabah dilaksanakan, tiada kaedah penghantaran atau penyimpanan elektronik yang boleh dijamin sepenuhnya selamat.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">11. PENYIMPANAN DATA PERIBADI</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX menyimpan data peribadi selama yang munasabah diperlukan untuk memenuhi tujuan pengumpulan data, menyediakan perkhidmatan Platform dan mematuhi kewajipan undang-undang serta peraturan yang berkuat kuasa.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Akaun yang tidak aktif selama dua belas (12) bulan berturut-turut boleh dijadualkan untuk dipadamkan.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Bagi tujuan Notis ini, aktiviti akaun termasuk log masuk atau penggunaan Platform dalam apa jua bentuk.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Sekiranya akaun dijadualkan untuk dipadamkan disebabkan ketidakaktifan:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Notifikasi lazimnya akan dihantar tiga puluh (30) hari sebelum tarikh pemadaman yang dijadualkan.</li><li style=\"margin-bottom:4px;\">Peringatan tambahan lazimnya akan dihantar tujuh (7) hari sebelum tarikh pemadaman yang dijadualkan.</li><li style=\"margin-bottom:4px;\">Sekiranya pengguna kembali aktif sebelum pemadaman dijadualkan, tempoh ketidakaktifan yang berkenaan akan bermula semula.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Selepas tempoh yang berkenaan tamat, akaun dan data peribadi berkaitan boleh dipadamkan, tertakluk kepada kewajipan undang-undang serta keperluan penyimpanan operasi, teknikal atau sandaran yang sah.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">12. HAK ANDA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Tertakluk kepada undang-undang yang berkuat kuasa, anda boleh melaksanakan hak berkaitan data peribadi anda, termasuk hak untuk:</p><ul style=\"margin:4px 0 10px 0;padding-left:18px;color:#cbd5e1;\"><li style=\"margin-bottom:4px;\">Memohon akses kepada data peribadi yang disimpan mengenai anda.</li><li style=\"margin-bottom:4px;\">Memohon pembetulan terhadap data peribadi yang tidak tepat, tidak lengkap atau tidak terkini.</li><li style=\"margin-bottom:4px;\">Menarik balik persetujuan sekiranya pemprosesan berkaitan adalah berdasarkan persetujuan.</li><li style=\"margin-bottom:4px;\">Memohon penutupan akaun atau pemadaman data peribadi, tertakluk kepada kewajipan undang-undang dan keperluan penyimpanan yang berkenaan.</li><li style=\"margin-bottom:4px;\">Memohon pemberhentian atau sekatan pemprosesan dalam keadaan yang diperuntukkan oleh undang-undang.</li><li style=\"margin-bottom:4px;\">Melaksanakan hak lain yang tersedia di bawah undang-undang perlindungan data peribadi Malaysia yang berkuat kuasa.</li></ul><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Permintaan berkaitan data peribadi boleh dikemukakan kepada PALMNEX melalui maklumat hubungan yang dinyatakan dalam Seksyen 15.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX mungkin memerlukan pengesahan identiti yang munasabah sebelum memproses permintaan tersebut.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">13. MAKLUMAT YANG DIPERLUKAN DAN KESAN KEGAGALAN MEMBERIKANNYA</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Anda dikehendaki memberikan maklumat tertentu yang diperlukan bagi pendaftaran akaun dan penyediaan perkhidmatan analisis nutrien.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Kegagalan memberikan maklumat yang diperlukan bagi tujuan tersebut boleh menyebabkan PALMNEX tidak dapat menyediakan fungsi atau perkhidmatan tertentu dalam Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Bagi maklumat yang bersifat pilihan, keputusan anda untuk tidak memberikannya mungkin menjejaskan ketersediaan atau fungsi ciri tertentu.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">14. SYARAT UMUR</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Platform ini ditujukan kepada individu yang berumur lapan belas (18) tahun ke atas.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Dengan mendaftar atau menggunakan Platform, anda mengesahkan bahawa anda berumur sekurang-kurangnya lapan belas (18) tahun.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX tidak secara sengaja meminta data peribadi daripada individu di bawah umur lapan belas (18) tahun melalui Platform.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">15. PERTANYAAN, PERMINTAAN DAN ADUAN</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Sekiranya anda mempunyai pertanyaan, permintaan, kebimbangan atau aduan berkaitan Notis ini atau pemprosesan data peribadi anda, sila hubungi:</p><table style=\"width:100%;border-collapse:collapse;margin:6px 0 12px 0;font-size:12px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;\"><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">PALMNEX SDN. BHD.</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\"></td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">E-mel</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">palmnex@outlook.com</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Telefon</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">+603 3344 7279</td></tr><tr><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-weight:600;width:36%;vertical-align:top;\">Alamat</td><td style=\"padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f1f5f9;\">20th Floor, Menara Hap Seng 3,  Jalan P. Ramlee,  50250 Kuala Lumpur, Malaysia.</td></tr></table><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Anda juga boleh mengemukakan aduan kepada pihak berkuasa perlindungan data peribadi Malaysia yang berkaitan, jika bersesuaian.</p><h5 style=\"margin:14px 0 6px 0;font-size:13px;font-weight:700;color:#34d399;letter-spacing:0.2px;\">16. PINDAAN KEPADA NOTIS</h5><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">PALMNEX berhak meminda atau mengemas kini Notis ini dari semasa ke semasa bagi mencerminkan perubahan kepada amalan pemprosesan, Platform atau keperluan undang-undang dan peraturan yang berkuat kuasa.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Notis yang telah disemak akan disediakan melalui Platform.</p><p style=\"margin:0 0 8px 0;color:#cbd5e1;\">Anda digalakkan untuk menyemak Notis ini secara berkala bagi mendapatkan maklumat terkini tentang pemprosesan data peribadi anda.</p>", "ack_en": "I acknowledge that I have read, understood and agree to the Privacy Notice of MPOB-Palmnex. I understand how my personal data and plantation information may be collected, used, processed and disclosed in accordance with the Privacy Notice and applicable laws.", "ack_bm": "Saya mengakui bahawa saya telah membaca, memahami dan bersetuju dengan Notis Privasi MPOB-Palmnex. Saya memahami bagaimana data peribadi dan maklumat ladang saya boleh dikumpulkan, digunakan, diproses dan didedahkan selaras dengan Notis Privasi dan undang-undang yang terpakai."};
+
+function isPrivacyNoticeRemembered() {
+    try {
+        const raw = localStorage.getItem(PALMNEX_PRIVACY_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return !!(parsed && parsed.agreed === true);
+    } catch (e) {
+        return false;
+    }
+}
+
+function isPrivacyNoticeAgreed() {
+    return palmnexPrivacyAgreedThisVisit || isPrivacyNoticeRemembered();
+}
+
+function persistPrivacyConsentIfRemembered() {
+    const rememberChk = document.getElementById('signin-remember');
+    const shouldRemember = rememberChk ? !!rememberChk.checked : true;
+    try {
+        if (shouldRemember && isPrivacyNoticeAgreed()) {
+            localStorage.setItem(PALMNEX_PRIVACY_STORAGE_KEY, JSON.stringify({
+                agreed: true,
+                remembered: true,
+                version: '2026-12-01',
+                agreedAt: new Date().toISOString()
+            }));
+        } else if (!shouldRemember) {
+            localStorage.removeItem(PALMNEX_PRIVACY_STORAGE_KEY);
+        }
+    } catch (e) {}
+}
+
+function handleRememberSessionToggle() {
+    const rememberChk = document.getElementById('signin-remember');
+    if (rememberChk && !rememberChk.checked) {
+        try { localStorage.removeItem(PALMNEX_PRIVACY_STORAGE_KEY); } catch (e) {}
+    }
+    syncPrivacyNoticeUI();
+}
+
+function syncPrivacyNoticeUI() {
+    const chk = document.getElementById('signin-privacy-agree');
+    const badge = document.getElementById('signin-privacy-badge');
+    const row = document.getElementById('signin-privacy-row');
+    const remembered = isPrivacyNoticeRemembered();
+    const agreed = isPrivacyNoticeAgreed();
+    if (chk) chk.checked = agreed;
+    if (badge) {
+        if (remembered) {
+            badge.textContent = '✓ Remembered';
+            badge.style.display = 'inline-block';
+        } else if (agreed) {
+            badge.textContent = '✓ Agreed';
+            badge.style.display = 'inline-block';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+    if (row) {
+        row.style.borderColor = agreed ? 'rgba(16,185,129,0.42)' : 'rgba(255,255,255,0.10)';
+    }
+}
+
+function handlePrivacyCheckboxClick(event) {
+    const chk = document.getElementById('signin-privacy-agree');
+    if (!chk) return;
+    if (!isPrivacyNoticeAgreed()) {
+        // Require user to open the Privacy Notice popup and click "I Agree & Continue"
+        if (event) event.preventDefault();
+        chk.checked = false;
+        openPrivacyNoticeModal(false);
+    } else {
+        // Allow user to revoke agreement if they explicitly uncheck
+        palmnexPrivacyAgreedThisVisit = false;
+        try { localStorage.removeItem(PALMNEX_PRIVACY_STORAGE_KEY); } catch (e) {}
+        syncPrivacyNoticeUI();
+    }
+}
+
+function ensurePrivacyNoticeModal() {
+    if (!document.body || document.getElementById('palmnex-privacy-modal')) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'palmnex-privacy-modal';
+    overlay.style.cssText = 'display: none; position: fixed; inset: 0; z-index: 10000010; background: rgba(4, 10, 18, 0.78); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 20px; font-family: "Inter", sans-serif;';
+    overlay.innerHTML = `
+        <div role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" style="width: 100%; max-width: 680px; max-height: 90vh; background: #0f172a; color: #f8fafc; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,0.75); display: flex; flex-direction: column; overflow: hidden;">
+            <div style="padding: 18px 22px; background: #0c1322; border-bottom: 1px solid rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 34px; height: 34px; border-radius: 9px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 id="privacy-modal-title" style="margin: 0; font-family: 'Outfit', sans-serif; font-size: 16.5px; font-weight: 700; color: #ffffff;">MPOB-Palmnex Privacy Notice</h3>
+                        <div style="font-size: 11.5px; color: #94a3b8;">Personal Data Protection Act 2010 [Act 709] &bull; Effective 01.12.2026</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="display: inline-flex; background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 3px;">
+                        <button type="button" id="btn-privacy-lang-en" onclick="switchPrivacyNoticeLang('en')" style="padding: 5px 11px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; background: #10b981; color: #ffffff;">English</button>
+                        <button type="button" id="btn-privacy-lang-bm" onclick="switchPrivacyNoticeLang('bm')" style="padding: 5px 11px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; background: transparent; color: #94a3b8;">Bahasa Malaysia</button>
+                    </div>
+                    <button type="button" onclick="closePrivacyNoticeModal()" title="Close" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; padding: 4px 6px;">✕</button>
+                </div>
+            </div>
+
+            <div id="palmnex-privacy-scroll-body" style="padding: 18px 22px; overflow-y: auto; max-height: 48vh; font-size: 12.8px; line-height: 1.6; color: #cbd5e1; background: #0f172a;"></div>
+
+            <div style="padding: 13px 22px; background: rgba(16, 185, 129, 0.08); border-top: 1px solid rgba(16, 185, 129, 0.25); border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <div id="palmnex-privacy-ack-title" style="font-size: 12px; font-weight: 700; color: #34d399; margin-bottom: 4px;">Privacy Notice Acknowledgement</div>
+                <div id="palmnex-privacy-ack-text" style="font-size: 12px; line-height: 1.5; color: #e2e8f0;"></div>
+            </div>
+
+            <div style="padding: 14px 22px; background: #0c1322; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <span style="font-size: 11.5px; color: #64748b;">Check &ldquo;Remember login session&rdquo; on login to save your consent on this device.</span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button type="button" onclick="closePrivacyNoticeModal()" style="padding: 9px 16px; font-size: 13px; font-weight: 600; color: #cbd5e1; background: #1e293b; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; cursor: pointer;">Decline</button>
+                    <button type="button" id="btn-privacy-agree-confirm" onclick="acceptPrivacyNotice()" style="padding: 9px 18px; font-size: 13px; font-weight: 600; color: #ffffff; background: #10b981; border: 1px solid #059669; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <span>✓ I Agree &amp; Continue</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closePrivacyNoticeModal();
+    });
+    document.body.appendChild(overlay);
+    switchPrivacyNoticeLang('en');
+}
+
+function switchPrivacyNoticeLang(lang) {
+    palmnexPrivacyActiveLang = (lang === 'bm') ? 'bm' : 'en';
+    const bodyEl = document.getElementById('palmnex-privacy-scroll-body');
+    const ackTitle = document.getElementById('palmnex-privacy-ack-title');
+    const ackText = document.getElementById('palmnex-privacy-ack-text');
+    const btnEn = document.getElementById('btn-privacy-lang-en');
+    const btnBm = document.getElementById('btn-privacy-lang-bm');
+    if (bodyEl) {
+        bodyEl.innerHTML = palmnexPrivacyActiveLang === 'bm' ? PALMNEX_PRIVACY_NOTICE_DATA.bm : PALMNEX_PRIVACY_NOTICE_DATA.en;
+        bodyEl.scrollTop = 0;
+    }
+    if (ackTitle) {
+        ackTitle.textContent = palmnexPrivacyActiveLang === 'bm' ? 'Pengakuan Notis Privasi' : 'Privacy Notice Acknowledgement';
+    }
+    if (ackText) {
+        ackText.textContent = palmnexPrivacyActiveLang === 'bm' ? PALMNEX_PRIVACY_NOTICE_DATA.ack_bm : PALMNEX_PRIVACY_NOTICE_DATA.ack_en;
+    }
+    if (btnEn && btnBm) {
+        btnEn.style.background = palmnexPrivacyActiveLang === 'en' ? '#10b981' : 'transparent';
+        btnEn.style.color = palmnexPrivacyActiveLang === 'en' ? '#ffffff' : '#94a3b8';
+        btnBm.style.background = palmnexPrivacyActiveLang === 'bm' ? '#10b981' : 'transparent';
+        btnBm.style.color = palmnexPrivacyActiveLang === 'bm' ? '#ffffff' : '#94a3b8';
+    }
+}
+
+function openPrivacyNoticeModal(pendingSubmit = false) {
+    ensurePrivacyNoticeModal();
+    palmnexPrivacyPendingSubmit = !!pendingSubmit;
+    const modal = document.getElementById('palmnex-privacy-modal');
+    if (modal) {
+        switchPrivacyNoticeLang(palmnexPrivacyActiveLang || 'en');
+        modal.style.display = 'flex';
+    }
+}
+
+function closePrivacyNoticeModal() {
+    palmnexPrivacyPendingSubmit = false;
+    const modal = document.getElementById('palmnex-privacy-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+function acceptPrivacyNotice() {
+    palmnexPrivacyAgreedThisVisit = true;
+    const rememberChk = document.getElementById('signin-remember');
+    if (rememberChk && rememberChk.checked) {
+        persistPrivacyConsentIfRemembered();
+    }
+    syncPrivacyNoticeUI();
+    const errEl = document.getElementById('auth-error-msg');
+    if (errEl) errEl.style.display = 'none';
+    const shouldAutoSubmit = palmnexPrivacyPendingSubmit;
+    closePrivacyNoticeModal();
+    if (shouldAutoSubmit) {
+        const emailVal = document.getElementById('signin-email')?.value?.trim();
+        const passVal = document.getElementById('signin-password')?.value;
+        if (emailVal && passVal) {
+            handleEmailSignIn();
+        }
+    }
+}
+
+window.openPrivacyNoticeModal = openPrivacyNoticeModal;
+window.closePrivacyNoticeModal = closePrivacyNoticeModal;
+window.acceptPrivacyNotice = acceptPrivacyNotice;
+window.switchPrivacyNoticeLang = switchPrivacyNoticeLang;
+window.handlePrivacyCheckboxClick = handlePrivacyCheckboxClick;
+window.handleRememberSessionToggle = handleRememberSessionToggle;
 
 // Write shared cross-subdomain SSO cookie on .palmnex.com.my and decorate PalmNexReaDS links (Option B)
 function syncPalmnexSsoState(user) {
@@ -1740,6 +1963,8 @@ function openAuthModal(defaultTab = 'signin') {
         }
         switchAuthTab(defaultTab || 'signin');
         renderAuthModalSessionBanner();
+        ensurePrivacyNoticeModal();
+        syncPrivacyNoticeUI();
         const bgVid = modal.querySelector('.palmnex-login-bg-video');
         if (bgVid) {
             bgVid.muted = true;
@@ -1954,6 +2179,12 @@ async function handleEmailSignIn(event) {
         return;
     }
 
+    if (!isPrivacyNoticeAgreed()) {
+        showAuthError("Please review and agree to the MPOB-Palmnex Privacy Notice to continue.");
+        openPrivacyNoticeModal(true);
+        return;
+    }
+
     const cleanInput = rawInput.toLowerCase();
 
     // 1. Instant check for standard PalmnexReaDS / SmartPalm Master Admin demo credentials (admin1, mpob1998, porim1998)
@@ -1976,6 +2207,7 @@ async function handleEmailSignIn(event) {
             role: 'admin',
             user_metadata: { full_name: displayUser }
         };
+        persistPrivacyConsentIfRemembered();
         localStorage.setItem('palmnex_user_session', JSON.stringify(adminUser));
         currentUser = adminUser;
         closeAuthModal();
@@ -2012,6 +2244,7 @@ async function handleEmailSignIn(event) {
 
         const plainUsername = rawInput.includes('@') ? rawInput.split('@')[0] : rawInput;
         const enrichedUser = await enrichSupabaseUserProfile(data.user, '', plainUsername);
+        persistPrivacyConsentIfRemembered();
         localStorage.setItem('palmnex_user_session', JSON.stringify(enrichedUser));
         currentUser = enrichedUser;
         closeAuthModal();
